@@ -1,0 +1,174 @@
+# buscore-mobile — CLAUDE.md
+
+Native Android app of **BusCore**, a multimodal study platform ("Second Brain") for Advanced
+Computer Electronics. It records lectures, imports audio, uploads resiliently, browses the
+knowledge base offline, answers voice questions, runs offline study reviews, and updates itself
+from BusCore's private APK portal (no Google Play Store).
+
+This is a **self-contained repository** (`buscore-mobile`). When checked out inside
+`~/dev/bus-core/`, see `../CLAUDE.md` and `../PROJECT_PROPOSAL.md` (v3) for cross-repo context;
+§x.y references point to that proposal.
+
+---
+
+## 1. Non-Negotiable Rules
+
+1. **The BusCore backend is the only server.** HTTPS to the BusCore host only (network security
+   config). Never call Avra, OpenRouter or any AI/transcription service directly; never embed
+   their URLs or keys.
+2. **No secrets in the APK or repo.** The release keystore and its passwords stay outside git
+   (local `keystore.properties` / CI secrets). Tokens live only in Keystore-encrypted storage.
+3. **Free-first, $0.** Only free/open-source libraries; no paid SDKs, analytics or crash services.
+4. **Offline-first.** Room is the source of truth for the UI; the network syncs it.
+5. **Generated DTOs are read-only.** They come from the backend's `contracts/openapi.json`.
+
+---
+
+## 2. Stack
+
+| Concern | Choice |
+|---|---|
+| Language / UI | Kotlin 2.x, **Jetpack Compose** (Material 3), type-safe Navigation Compose |
+| DI | **Koin** (`koin-android`, `koin-androidx-compose`, `koin-androidx-workmanager`) |
+| Architecture | **Strict MVVM** + Clean Architecture; `StateFlow<UiState>`, intents/events |
+| Persistence | Room (cache + outbox), DataStore (preferences) |
+| Background | WorkManager (`CoroutineWorker`, expedited/foreground for big uploads) |
+| Networking | Retrofit + OkHttp + kotlinx.serialization; **tus-java-client** for uploads |
+| Audio | `MediaRecorder` in a foreground service (`foregroundServiceType="microphone"`); Media3 ExoPlayer |
+| Diagrams | WebView with bundled `mermaid` / `wavedrom` assets (offline) or backend SVG |
+| Voice fallback | Android `TextToSpeech`; **Vosk** (Apache-2.0) offline STT |
+| Security | Android Keystore AES key + DataStore for the refresh token |
+| Quality | Konsist (architecture tests, `:konsist` module), ktlint (Gradle plugin), Android lint. detekt deferred: stable 1.23.x does not support Kotlin 2.4 |
+| Tests | JUnit 5, MockK, Turbine, Robolectric, Compose UI tests, Room in-memory |
+| SDK | minSdk 29 (D-10 open); compileSdk 37.2 (AndroidX/Compose 1.13 requires 37.1+), targetSdk 37; AGP 9.5 (built-in Kotlin), Kotlin 2.4, Gradle 9.9, JDK 21 |
+
+---
+
+## 3. Module Structure and Layer Rules
+
+```
+mobile/
+├── app/                     # Application, MainActivity, NavHost, startKoin, flavors
+├── build-logic/convention/  # Gradle convention plugins
+├── gradle/libs.versions.toml
+├── core/
+│   ├── common/   model/   domain/        # domain = pure Kotlin use cases + repository interfaces
+│   ├── data/                             # repository impls, sync engine, mappers
+│   ├── database/                         # Room DB, entities, DAOs, migrations
+│   ├── network/                          # Retrofit APIs, generated DTOs, auth interceptor/authenticator
+│   ├── upload/                           # own tus client (OkHttp), UploadEngine, UploadWorker
+│   ├── audio/                            # RecorderService, import (SAF + share target), player
+│   ├── voice/                            # SttEngine port (backend / Vosk), TtsEngine port (backend / system)
+│   ├── security/   designsystem/   testing/
+└── feature/
+    ├── auth/  library/  record/  session/  knowledge/ (search + concepts)  voice/  study/  settings/
+    └── <feature>/{di, presentation (Screen, ViewModel, UiState), navigation}
+```
+
+Rules (Konsist tests enforce them):
+
+- `feature → core:domain (+ core:designsystem)`. Features never import `core:data`,
+  `core:database` or `core:network`.
+- `core:data → core:domain, core:database, core:network`. `core:domain` has **no Android imports**.
+- Composables are stateless; ViewModels expose `StateFlow<UiState>` and take intents; no Android
+  `Context` in ViewModels.
+- Room schema changes bump the DB version and ship a migration (`autoMigrations` or `Migration`);
+  never `fallbackToDestructiveMigration` (pending recordings must survive app updates). Commit the
+  exported `core/database/schemas/*.json`.
+- Each feature has its own Koin module (`viewModel { … }`, `factory { UseCase(…) }`); repositories
+  are `single<Interface> { Impl(…) }`; workers via `workerOf(::UploadWorker)`.
+
+---
+
+## 4. Offline-First Recording and Upload
+
+- **Crash-safe recording:** AAC in **ADTS** or **OGG/Opus** (no trailing index), segment rotation
+  every 15 minutes; never MPEG-4 for live recording.
+- **Import:** Storage Access Framework (`ACTION_OPEN_DOCUMENT`, persistable permission) and a
+  share target ("Share to BusCore"); copy into app-private storage.
+- **Transaction:** `LocalRecordingEntity` + `UploadTaskEntity` written together; the
+  `clientUploadId` (UUIDv7) is the server idempotency key.
+- **Upload state machine:** `RECORDING → PENDING_UPLOAD → HASHING → CREATING → UPLOADING →
+  UPLOADED → SERVER_PROCESSING → SYNCED` (+ `FAILED` for permanent 4xx).
+  - Persist `tusUploadUrl` **before** the first PATCH; resume from the server offset (`HEAD`).
+  - `HEAD` 404 (server purged stale upload) → back to `CREATING`.
+  - 8 MB chunks; unique work per upload (`ExistingWorkPolicy.KEEP`); constraints `CONNECTED`
+    (or `UNMETERED` per setting) + battery not low; exponential backoff; foreground worker
+    (`dataSync`) for large files.
+  - Check `GET /api/health` before each attempt; back off when the backend is down.
+- **tus client:** our own small OkHttp implementation in `core:network` (`TusClient`), not
+  tus-android-client: it shares the authed OkHttp client (bearer + single refresh) and lets the
+  engine persist the upload URL before the first PATCH. Tus metadata `source` is
+  `MOBILE_RECORDING` or `MOBILE_IMPORT`.
+- **Offline start:** with a stored refresh token and no network, the app opens with the cached
+  profile (`ProfileCache`) and Room content; a revoked token wipes tokens and profile.
+- **Server-side waiting is normal:** a job in `WAITING_TRANSCRIPTION_API` means Avra is offline;
+  show "will resume automatically", never an error.
+- **Search and concepts (`feature:knowledge`, Room v3):** concepts list + detail JSON cached in
+  Room (`KnowledgeDao`), refreshed on open; search is online-first and the last 30 answers are
+  cached by normalized query, so a repeated search works offline (`SearchResult.fromCache`).
+  Snippet highlights (U+E000/U+E001) become `AnnotatedString` spans, never HTML.
+- **Study (`feature:study`, Room v4):** the server queue (due + next 72 h) is cached in
+  `study_cards`; a review is written to the `pending_reviews` outbox (UUIDv7) together with a local
+  next due ("Otra vez" +1 min, else +1 day) and `ReviewSyncWorker` (core:upload, unique work,
+  `CONNECTED`, backoff) sends batches; the server rebuilds FSRS from the logs, then the queue is
+  refreshed. Pending reviews survive sign-out.
+- **Ask (`feature:knowledge` AskScreen):** system speech recognizer (`RecognizerIntent`, offline
+  preferred) → `/qa/ask`; "Escuchar" uses server audio (`/voice/speak`, ExoPlayer with the authed
+  data source) and falls back to Android `TextToSpeech` (manifest `<queries>` for TTS/recognition).
+
+---
+
+## 5. Voice
+
+- Push-to-talk records ≤ 15 s Opus → `POST /api/v1/voice/ask` → returns transcript, answer,
+  citations, audio URL. Show citations; tap to play the lecture at that second.
+- Fallbacks: backend/Avra unavailable → on-device **Vosk** STT and send text; no TTS audio →
+  system `TextToSpeech`; no AI answer (quota) → read the best excerpt.
+
+---
+
+## 6. In-App Updates from the Private Portal (no Play Store)
+
+1. Check `GET /api/v1/apk/latest?channel=stable&versionCode=<current>` (on start and daily).
+2. Download via the returned short-lived link (resumable, `Range`).
+3. **Verify SHA-256** against the response before installing.
+4. Install with a `PackageInstaller` session (`REQUEST_INSTALL_PACKAGES`). Android itself rejects
+   APKs signed with a different key.
+5. If `currentVersionCode < min_supported_version_code`, block usage until updated.
+
+Release builds are signed with the owner's keystore locally or in CI, then uploaded through the
+admin portal. The backend accepts only APKs with the pinned signing-cert SHA-256.
+
+- Signing: `keystore.properties` (git-ignored: `storeFile`, `storePassword`, `keyAlias`,
+  `keyPassword`); without it `assembleRelease` is unsigned. Version from `gradle.properties`
+  (`buscore.versionCode`, `buscore.versionName`) or `-P` overrides.
+- Local QA only: `scripts/dev-keystore.sh` creates a throwaway keystore in `.dev/` (never the
+  owner's key) and writes its cert SHA-256 for the dev backend pin.
+- Emulator QA: `docker/android-emulator.Dockerfile` (headless, KVM, `--network host`; the debug
+  build calls `http://10.0.2.2:3001/`).
+
+---
+
+## 7. Security
+
+- Access JWT in memory; refresh token encrypted with a Keystore key in DataStore; OkHttp
+  `Authenticator` refreshes once and signs out on reuse detection.
+- `network_security_config`: HTTPS only, BusCore host only; no cleartext except debug builds.
+- No logging of tokens, transcripts or audio paths in release builds.
+
+---
+
+## 8. Working Rules for Claude Code
+
+- Read the module and its Konsist rules before adding code; place code in the correct layer.
+- After a backend contract change: `scripts/pull-contracts.sh` (copies the contract, rewrites
+  `contracts.lock`), rebuild (DTOs regenerate), fix mappers. The generator reads a 3.1 → 3.0
+  normalized copy (`build-logic` `NormalizeOpenApiTask`: real nullable types instead of wrapper
+  classes); uuid → `String`, number → `Double`. `core/network` `GeneratedDtoTest` decodes real JSON
+  shapes: extend it when you start using a new DTO.
+- **SOLID** and **Boy Scout Rule**: improve what you touch, within scope; flag larger refactors.
+- New dependency must be free/open-source; state its license.
+- Run `./gradlew check assembleDebug` (ktlint, lint, unit and Konsist tests) before declaring a change
+  done. Without a local JDK/SDK, use the container in `docker/android-build.Dockerfile` (see README).
+- Do not commit or push unless asked.

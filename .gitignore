@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.idea/
+.kotlin/
+captures/
+# Local dev state (dev release keystore)
+.dev/
