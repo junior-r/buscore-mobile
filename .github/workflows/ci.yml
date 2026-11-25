@@ -1,15 +1,30 @@
 # GitHub Actions: free minutes only. Release signing stays outside CI until the owner adds secrets.
 name: ci
-on: [push, pull_request]
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: read }
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew check assembleDebug
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Same pinned toolchain as local builds (docker/android-build.Dockerfile): JDK 21, SDK 37.2.
+      - name: Build the Android toolchain image
+        run: docker build -t buscore-android-build -f docker/android-build.Dockerfile docker
+      - name: ./gradlew check assembleDebug
+        # /gradle (Gradle home + debug keystore) must be writable by the runner uid, as the local volume is.
+        run: |
+          mkdir -p "$RUNNER_TEMP/gradle"
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/workspace" -v "$RUNNER_TEMP/gradle:/gradle" \
+            buscore-android-build ./gradlew check assembleDebug --no-daemon --console=plain
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks (MIT) over the full history
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner

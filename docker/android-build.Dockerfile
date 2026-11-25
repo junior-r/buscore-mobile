@@ -2,7 +2,7 @@
 #   docker build -t buscore-android-build -f docker/android-build.Dockerfile docker
 #   docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/workspace -v buscore-gradle:/gradle \
 #     buscore-android-build ./gradlew check assembleDebug
-FROM eclipse-temurin:21-jdk
+FROM eclipse-temurin:21-jdk@sha256:8ad118b146aa92da815b576441acd6b42b38236797ad0b6edc8c200b85bb0734
 ARG CMDLINE_TOOLS=13114758
 ARG PLATFORM=android-37.2
 # AGP 9.5 default; baked in so builds do not download it every run (also gives aapt2/apksigner).
