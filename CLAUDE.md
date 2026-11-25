@@ -80,6 +80,19 @@ Rules (Konsist tests enforce them):
 
 ---
 
+## 3.1 Design System (`core:designsystem`)
+
+- `BusCoreTheme`: fixed brand colour schemes shared with the web tokens (teal on paper / deep
+  sea-glass; no dynamic colour, never violet), tuned typography and shapes; status colours
+  (`BusCore.status.warn`, `.info`, `.fresh` …) for what Material 3 has no slot for.
+- Components: `BcCard` (press-scale when tappable), `BcListRow`, `StatusPill` (pulsing dot for
+  work in progress), `Notice`, `EmptyState`, `ScreenHeader`, `SectionHeader`, `IconBadge`,
+  `GradientProgress`, `BcRefreshBox` (pull to refresh), `BrandMark`.
+- Icons: `BcIcons`, Lucide outlines (ISC) as `ImageVector`s, the same set as the web app. No
+  `android.R.drawable` icons in UI.
+- Screens follow the theme: no hard-coded colours in features; waiting states (Avra offline, AI
+  quota) use `Tone.Warn` and read as normal waiting, never as errors.
+
 ## 4. Offline-First Recording and Upload
 
 - **Crash-safe recording:** AAC in **ADTS** or **OGG/Opus** (no trailing index), segment rotation

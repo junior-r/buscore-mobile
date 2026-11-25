@@ -1,27 +1,42 @@
 package dev.juniorz.buscore.app.presentation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.juniorz.buscore.BuildConfig
+import dev.juniorz.buscore.core.designsystem.BcIcons
+import dev.juniorz.buscore.core.designsystem.BrandMark
 import dev.juniorz.buscore.core.model.AuthState
 import dev.juniorz.buscore.feature.auth.presentation.SignInRoute
 import dev.juniorz.buscore.feature.home.navigation.HomeDestination
@@ -45,25 +60,34 @@ private data class Tab(
     val label: String,
     val route: Any,
     val routeClass: KClass<*>,
-    val icon: Int,
+    val icon: ImageVector,
 )
 
 private val tabs =
     listOf(
-        Tab("Biblioteca", LibraryDestination, LibraryDestination::class, android.R.drawable.ic_menu_agenda),
-        Tab("Buscar", SearchDestination, SearchDestination::class, android.R.drawable.ic_menu_search),
-        Tab("Repasar", StudyDestination, StudyDestination::class, android.R.drawable.ic_menu_today),
-        Tab("Grabar", RecordDestination, RecordDestination::class, android.R.drawable.ic_btn_speak_now),
-        Tab("Cuenta", HomeDestination, HomeDestination::class, android.R.drawable.ic_menu_preferences),
+        Tab("Biblioteca", LibraryDestination, LibraryDestination::class, BcIcons.Library),
+        Tab("Buscar", SearchDestination, SearchDestination::class, BcIcons.Search),
+        Tab("Repasar", StudyDestination, StudyDestination::class, BcIcons.Study),
+        Tab("Grabar", RecordDestination, RecordDestination::class, BcIcons.Mic),
+        Tab("Cuenta", HomeDestination, HomeDestination::class, BcIcons.Account),
     )
+
+private const val ENTER_MS = 260
+private const val EXIT_MS = 160
 
 @Composable
 fun AppRoot(viewModel: MainViewModel) {
     val auth by viewModel.auth.collectAsStateWithLifecycle()
-    when (auth) {
-        AuthState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        AuthState.SignedOut -> SignInRoute()
-        is AuthState.SignedIn -> UpdateGate { SignedInApp(viewModel) }
+    // One themed surface under everything, so text and icons default to the theme's ink colour.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        when (auth) {
+            AuthState.Loading ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    BrandMark(size = 64.dp)
+                }
+            AuthState.SignedOut -> SignInRoute()
+            is AuthState.SignedIn -> UpdateGate { SignedInApp(viewModel) }
+        }
     }
 }
 
@@ -75,11 +99,15 @@ private fun SignedInApp(viewModel: MainViewModel) {
     LaunchedEffect(shared) { if (shared != null) nav.navigate(RecordDestination) { launchSingleTop = true } }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        // The top inset is applied by UpdateGate above the banner.
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
                 tabs.forEach { tab ->
+                    val selected = entry?.destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
                     NavigationBarItem(
-                        selected = entry?.destination?.hasRoute(tab.routeClass) == true,
+                        selected = selected,
                         onClick = {
                             nav.navigate(tab.route) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -87,14 +115,30 @@ private fun SignedInApp(viewModel: MainViewModel) {
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(tab.label) },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                     )
                 }
             }
         },
     ) { padding ->
-        NavHost(navController = nav, startDestination = LibraryDestination, modifier = Modifier.padding(padding)) {
+        NavHost(
+            navController = nav,
+            startDestination = LibraryDestination,
+            modifier = Modifier.padding(padding),
+            enterTransition = { fadeIn(tween(ENTER_MS)) + slideInVertically(tween(ENTER_MS)) { it / 24 } },
+            exitTransition = { fadeOut(tween(EXIT_MS)) },
+            popEnterTransition = { fadeIn(tween(ENTER_MS)) },
+            popExitTransition = { fadeOut(tween(EXIT_MS)) + slideOutVertically(tween(EXIT_MS)) { it / 24 } },
+        ) {
             libraryScreens(onTopic = { nav.navigate(it) }, onSession = { nav.navigate(SessionDestination(it)) })
             sessionScreen()
             knowledgeScreens(

@@ -7,30 +7,38 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -42,6 +50,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import dev.juniorz.buscore.core.designsystem.BcCard
+import dev.juniorz.buscore.core.designsystem.BcIcons
+import dev.juniorz.buscore.core.designsystem.Notice
+import dev.juniorz.buscore.core.designsystem.ScreenHeader
+import dev.juniorz.buscore.core.designsystem.Tone
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.util.Locale
@@ -99,53 +112,109 @@ fun AskRoute(
         viewModel.onIntent(AskIntent.SpeechDone)
     }
 
-    Column(Modifier.fillMaxSize()) {
-        Text("Preguntar", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
-        OutlinedTextField(
-            value = state.question,
-            onValueChange = { viewModel.onIntent(AskIntent.Edit(it)) },
-            label = { Text("Pregunta sobre tus clases") },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { viewModel.onIntent(AskIntent.Submit) }),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-        Row(Modifier.padding(16.dp)) {
-            Button(onClick = { viewModel.onIntent(AskIntent.Submit) }, enabled = !state.asking) { Text("Preguntar") }
-            OutlinedButton(
-                onClick = {
-                    val intent =
-                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es")
-                            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                    runCatching { recognizer.launch(intent) }
-                },
-                enabled = !state.asking,
-                modifier = Modifier.padding(start = 8.dp),
-            ) { Text("Hablar") }
+    val listen = {
+        val intent =
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es")
+                .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        runCatching { recognizer.launch(intent) }
+        Unit
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            ScreenHeader(
+                title = "Preguntar",
+                eyebrow = "Pregunta a BusCore",
+                subtitle = "Respuestas solo con lo que se dijo en tus clases.",
+            )
         }
-        if (state.asking) LinearProgressIndicator(Modifier.fillMaxWidth())
-        state.error?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
-        val a = state.answer ?: return@Column
-        LazyColumn(Modifier.padding(horizontal = 16.dp)) {
-            item {
-                when (a.mode) {
-                    "ANSWER" -> Text(a.answer.orEmpty())
-                    "NOT_COVERED" -> Text("No encontré eso en tus clases.")
-                    else ->
-                        Text(
-                            "${a.degradedReason ?: "Sin respuesta generada."} Momentos más relevantes:",
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                }
-                TextButton(onClick = { viewModel.onIntent(AskIntent.Listen) }) { Text("Escuchar") }
-            }
-            items(if (a.mode == "ANSWER") a.citations else a.excerpts, key = { "${it.n}-${it.sessionId}-${it.startMs}" }) { c ->
-                ListItem(
-                    overlineContent = { Text("[${c.n}] ${c.sessionTitle}${c.startMs?.let { " · ${formatClock(it)}" } ?: ""}") },
-                    headlineContent = { Text(c.snippet, maxLines = 3) },
-                    modifier = Modifier.clickable { onSession(c.sessionId) },
+        item {
+            BcCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                OutlinedTextField(
+                    value = state.question,
+                    onValueChange = { viewModel.onIntent(AskIntent.Edit(it)) },
+                    placeholder = { Text("¿Qué habilita el VCORE? ¿Cómo mido un MOSFET en corto?") },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { viewModel.onIntent(AskIntent.Submit) }),
+                    shape = MaterialTheme.shapes.small,
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilledTonalButton(
+                        onClick = listen,
+                        enabled = !state.asking,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.height(48.dp),
+                    ) {
+                        Icon(BcIcons.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Hablar", Modifier.padding(start = 8.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Button(
+                        onClick = { viewModel.onIntent(AskIntent.Submit) },
+                        enabled = !state.asking && state.question.isNotBlank(),
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.height(48.dp),
+                    ) {
+                        if (state.asking) {
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        } else {
+                            Icon(BcIcons.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                        Text("Preguntar", Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        }
+        state.error?.let { item { Notice(it, Modifier.padding(horizontal = 16.dp), Tone.Danger) } }
+        val a = state.answer ?: return@LazyColumn
+        item {
+            BcCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp).animateItem(), highlighted = true) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        BcIcons.Sparkles,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        "Respuesta",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    )
+                    FilledTonalButton(onClick = { viewModel.onIntent(AskIntent.Listen) }, shape = MaterialTheme.shapes.extraLarge) {
+                        Icon(BcIcons.Volume, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Escuchar", Modifier.padding(start = 6.dp))
+                    }
+                }
+                when (a.mode) {
+                    "ANSWER" -> Text(a.answer.orEmpty(), style = MaterialTheme.typography.bodyLarge)
+                    "NOT_COVERED" -> Text("No encontré eso en tus clases.", style = MaterialTheme.typography.bodyLarge)
+                    else -> Notice("${a.degradedReason ?: "Sin respuesta generada."} Momentos más relevantes:", tone = Tone.Warn)
+                }
+            }
+        }
+        items(if (a.mode == "ANSWER") a.citations else a.excerpts, key = { "${it.n}-${it.sessionId}-${it.startMs}" }) { c ->
+            BcCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp).animateItem(), onClick = { onSession(c.sessionId) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        Modifier.size(26.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("${c.n}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "${c.sessionTitle}${c.startMs?.let { " · ${formatClock(it)}" } ?: ""}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(c.snippet, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+                    }
+                }
             }
         }
     }
