@@ -15,7 +15,11 @@ jobs:
       - name: Build the Android toolchain image
         run: docker build -t buscore-android-build -f docker/android-build.Dockerfile docker
       - name: ./gradlew check assembleDebug
-        run: docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/workspace" buscore-android-build ./gradlew check assembleDebug --no-daemon --console=plain
+        # /gradle (Gradle home + debug keystore) must be writable by the runner uid, as the local volume is.
+        run: |
+          mkdir -p "$RUNNER_TEMP/gradle"
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/workspace" -v "$RUNNER_TEMP/gradle:/gradle" \
+            buscore-android-build ./gradlew check assembleDebug --no-daemon --console=plain
 
   secret-scan:
     runs-on: ubuntu-latest
