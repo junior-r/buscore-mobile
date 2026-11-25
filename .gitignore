@@ -9,3 +9,10 @@ keystore.properties
 captures/
 # Local dev state (dev release keystore)
 .dev/
+# Defensive: build outputs and key material
+*.apk
+*.aab
+*.p12
+*.pem
+.env
+.env.*
