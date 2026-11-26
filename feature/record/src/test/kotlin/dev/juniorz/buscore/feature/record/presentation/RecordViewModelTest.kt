@@ -1,9 +1,11 @@
 package dev.juniorz.buscore.feature.record.presentation
 
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.errorText
 import dev.juniorz.buscore.core.model.Recording
 import dev.juniorz.buscore.core.model.UploadState
+import dev.juniorz.buscore.feature.record.R
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class RecordViewModelTest {
@@ -16,10 +18,22 @@ class RecordViewModelTest {
 
     @Test
     fun `labels follow the upload state machine`() {
-        assertEquals("Subiendo 50%", uploadLabel(rec(UploadState.UPLOADING, sent = 500)))
-        assertTrue(uploadLabel(rec(UploadState.UPLOADING, sent = 500, error = "NETWORK")).contains("se reanudará"))
-        assertTrue(uploadLabel(rec(UploadState.SERVER_PROCESSING, server = "WAITING_TRANSCRIPTION_API")).contains("se reanuda solo"))
-        assertEquals("Este audio ya estaba subido", uploadLabel(rec(UploadState.FAILED, error = "DUPLICATE_CONTENT")))
-        assertEquals("Transcripción lista", uploadLabel(rec(UploadState.SYNCED)))
+        assertEquals(UiText.Res(R.string.upload_progress, listOf(50)), uploadText(rec(UploadState.UPLOADING, sent = 500)))
+        assertEquals(
+            UiText.Res(R.string.upload_progress_offline, listOf(50)),
+            uploadText(rec(UploadState.UPLOADING, sent = 500, error = "NETWORK")),
+        )
+        assertEquals(
+            UiText.Res(R.string.upload_waiting_transcription),
+            uploadText(rec(UploadState.SERVER_PROCESSING, server = "WAITING_TRANSCRIPTION_API")),
+        )
+        assertEquals(UiText.Res(R.string.upload_failed_duplicate), uploadText(rec(UploadState.FAILED, error = "DUPLICATE_CONTENT")))
+        assertEquals(UiText.Res(R.string.upload_synced), uploadText(rec(UploadState.SYNCED)))
+    }
+
+    @Test
+    fun `record errors use their own wording, then the shared one`() {
+        assertEquals(UiText.Res(R.string.record_error_topic_required), recordErrorText("TOPIC_REQUIRED"))
+        assertEquals(errorText("EMPTY_FILE"), recordErrorText("EMPTY_FILE"))
     }
 }

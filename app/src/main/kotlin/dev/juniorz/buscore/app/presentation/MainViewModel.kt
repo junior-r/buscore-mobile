@@ -2,7 +2,10 @@ package dev.juniorz.buscore.app.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.juniorz.buscore.app.locale.AppCompatLanguageRepository
+import dev.juniorz.buscore.core.designsystem.UserMessages
 import dev.juniorz.buscore.core.domain.AuthRepository
+import dev.juniorz.buscore.core.domain.LanguageRepository
 import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.model.AuthState
 import dev.juniorz.buscore.core.model.ThemeMode
@@ -36,4 +39,9 @@ class MainViewModel(
     }
 }
 
-val appModule = module { viewModelOf(::MainViewModel) }
+val appModule =
+    module {
+        viewModelOf(::MainViewModel)
+        single { UserMessages() }
+        single<LanguageRepository> { AppCompatLanguageRepository() }
+    }

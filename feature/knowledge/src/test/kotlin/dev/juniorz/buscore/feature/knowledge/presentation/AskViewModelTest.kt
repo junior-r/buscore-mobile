@@ -1,9 +1,12 @@
 package dev.juniorz.buscore.feature.knowledge.presentation
 
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.UserMessages
 import dev.juniorz.buscore.core.domain.AskRepository
 import dev.juniorz.buscore.core.model.AnswerCitation
 import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.GroundedAnswer
+import dev.juniorz.buscore.feature.knowledge.R
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -34,10 +37,11 @@ class AskViewModelTest {
         runTest {
             coEvery { repo.ask("¿fase?") } returns Result.success(answer)
             coEvery { repo.speech("Dos MOSFET.") } returns "http://host/api/v1/voice/audio/x"
-            val vm = AskViewModel(repo)
+            val vm = AskViewModel(repo, UserMessages())
             vm.onIntent(AskIntent.Edit("¿fase?"))
             vm.onIntent(AskIntent.Submit)
-            vm.onIntent(AskIntent.Listen)
+            assertEquals(UiText.Raw("Dos MOSFET."), spokenText(vm.state.value.answer!!))
+            vm.onIntent(AskIntent.Listen("Dos MOSFET."))
             assertEquals(Speech("Dos MOSFET.", "http://host/api/v1/voice/audio/x"), vm.state.value.speech)
         }
 
@@ -47,10 +51,11 @@ class AskViewModelTest {
             coEvery { repo.ask(any()) } returns
                 Result.success(answer.copy(mode = "EXCERPTS_ONLY", answer = null, short = null, citations = emptyList()))
             coEvery { repo.speech(any()) } returns null
-            val vm = AskViewModel(repo)
+            val vm = AskViewModel(repo, UserMessages())
             vm.onIntent(AskIntent.Edit("¿fase?"))
             vm.onIntent(AskIntent.Submit)
-            vm.onIntent(AskIntent.Listen)
+            assertEquals(UiText.Raw("cada fase tiene dos MOSFET"), spokenText(vm.state.value.answer!!))
+            vm.onIntent(AskIntent.Listen("cada fase tiene dos MOSFET"))
             assertEquals(Speech("cada fase tiene dos MOSFET", null), vm.state.value.speech)
         }
 
@@ -58,9 +63,15 @@ class AskViewModelTest {
     fun `offline asks explain that answers need the server`() =
         runTest {
             coEvery { repo.ask(any()) } returns Result.failure(AppException("NETWORK"))
-            val vm = AskViewModel(repo)
+            val messages = UserMessages()
+            val vm = AskViewModel(repo, messages)
             vm.onIntent(AskIntent.Edit("¿fase del VRM?"))
             vm.onIntent(AskIntent.Submit)
-            assertEquals("Sin conexión: las respuestas necesitan el servidor.", vm.state.value.error)
+            assertEquals(
+                UiText.Res(R.string.ask_error_offline),
+                messages.shown.value
+                    .single()
+                    .message.text,
+            )
         }
 }

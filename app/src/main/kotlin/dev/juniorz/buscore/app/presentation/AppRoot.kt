@@ -1,5 +1,6 @@
 package dev.juniorz.buscore.app.presentation
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -26,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -35,8 +39,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.juniorz.buscore.BuildConfig
+import dev.juniorz.buscore.R
 import dev.juniorz.buscore.core.designsystem.BcIcons
+import dev.juniorz.buscore.core.designsystem.BcMessageHost
 import dev.juniorz.buscore.core.designsystem.BrandMark
+import dev.juniorz.buscore.core.designsystem.UserMessages
 import dev.juniorz.buscore.core.model.AuthState
 import dev.juniorz.buscore.feature.auth.presentation.SignInRoute
 import dev.juniorz.buscore.feature.home.navigation.HomeDestination
@@ -54,10 +61,11 @@ import dev.juniorz.buscore.feature.session.navigation.sessionScreen
 import dev.juniorz.buscore.feature.study.navigation.StudyDestination
 import dev.juniorz.buscore.feature.study.navigation.studyScreen
 import dev.juniorz.buscore.feature.update.presentation.UpdateGate
+import org.koin.compose.koinInject
 import kotlin.reflect.KClass
 
 private data class Tab(
-    val label: String,
+    @param:StringRes val label: Int,
     val route: Any,
     val routeClass: KClass<*>,
     val icon: ImageVector,
@@ -65,13 +73,14 @@ private data class Tab(
 
 private val tabs =
     listOf(
-        Tab("Biblioteca", LibraryDestination, LibraryDestination::class, BcIcons.Library),
-        Tab("Buscar", SearchDestination, SearchDestination::class, BcIcons.Search),
-        Tab("Repasar", StudyDestination, StudyDestination::class, BcIcons.Study),
-        Tab("Grabar", RecordDestination, RecordDestination::class, BcIcons.Mic),
-        Tab("Cuenta", HomeDestination, HomeDestination::class, BcIcons.Account),
+        Tab(R.string.tab_library, LibraryDestination, LibraryDestination::class, BcIcons.Library),
+        Tab(R.string.tab_search, SearchDestination, SearchDestination::class, BcIcons.Search),
+        Tab(R.string.tab_study, StudyDestination, StudyDestination::class, BcIcons.Study),
+        Tab(R.string.tab_record, RecordDestination, RecordDestination::class, BcIcons.Mic),
+        Tab(R.string.tab_account, HomeDestination, HomeDestination::class, BcIcons.Account),
     )
 
+private val BOTTOM_BAR_HEIGHT = 88.dp
 private const val ENTER_MS = 260
 private const val EXIT_MS = 160
 
@@ -79,14 +88,27 @@ private const val EXIT_MS = 160
 fun AppRoot(viewModel: MainViewModel) {
     val auth by viewModel.auth.collectAsStateWithLifecycle()
     // One themed surface under everything, so text and icons default to the theme's ink colour.
+    val messages = koinInject<UserMessages>()
+    // One themed surface under everything, so text and icons default to the theme's ink colour.
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
-        when (auth) {
-            AuthState.Loading ->
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    BrandMark(size = 64.dp)
-                }
-            AuthState.SignedOut -> SignInRoute()
-            is AuthState.SignedIn -> UpdateGate { SignedInApp(viewModel) }
+        Box(Modifier.fillMaxSize()) {
+            when (auth) {
+                AuthState.Loading ->
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        BrandMark(size = 64.dp)
+                    }
+                AuthState.SignedOut -> SignInRoute()
+                is AuthState.SignedIn -> UpdateGate { SignedInApp(viewModel) }
+            }
+            // App-wide messages: above the bottom bar when signed in, above the keyboard when typing.
+            BcMessageHost(
+                messages,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(bottom = if (auth is AuthState.SignedIn) BOTTOM_BAR_HEIGHT else 16.dp),
+            )
         }
     }
 }
@@ -116,7 +138,7 @@ private fun SignedInApp(viewModel: MainViewModel) {
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelMedium) },
                         colors =
                             NavigationBarItemDefaults.colors(
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer,

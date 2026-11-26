@@ -3,9 +3,11 @@ package dev.juniorz.buscore.feature.home.presentation
 import app.cash.turbine.test
 import dev.juniorz.buscore.core.domain.AuthRepository
 import dev.juniorz.buscore.core.domain.CheckBackendHealthUseCase
+import dev.juniorz.buscore.core.domain.LanguageRepository
 import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.domain.SignOutUseCase
 import dev.juniorz.buscore.core.domain.SystemRepository
+import dev.juniorz.buscore.core.model.AppLanguage
 import dev.juniorz.buscore.core.model.AuthState
 import dev.juniorz.buscore.core.model.SystemHealth
 import dev.juniorz.buscore.core.model.ThemeMode
@@ -43,6 +45,17 @@ class HomeViewModelTest {
             }
         }
 
+    private val languages =
+        object : LanguageRepository {
+            var applied: AppLanguage = AppLanguage.SYSTEM
+
+            override fun current() = applied
+
+            override fun set(language: AppLanguage) {
+                applied = language
+            }
+        }
+
     private fun viewModel(result: Result<SystemHealth> = Result.success(SystemHealth(true, "0.1.0"))) =
         HomeViewModel(
             CheckBackendHealthUseCase(
@@ -53,6 +66,7 @@ class HomeViewModelTest {
             SignOutUseCase(auth),
             auth,
             settings,
+            languages,
         )
 
     @Test
@@ -82,4 +96,12 @@ class HomeViewModelTest {
             }
             assertEquals(ThemeMode.DARK, settings.stored.value)
         }
+
+    @Test
+    fun `choosing a language applies it and shows it selected`() {
+        val vm = viewModel()
+        vm.onIntent(HomeIntent.SetLanguage(AppLanguage.EN))
+        assertEquals(AppLanguage.EN, languages.applied)
+        assertEquals(AppLanguage.EN, vm.language.value)
+    }
 }

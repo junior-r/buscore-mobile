@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Account</string>
+    <string name="account_appearance">Appearance</string>
+    <string name="account_language">Language</string>
+    <string name="account_server">Server</string>
+    <string name="account_server_checking">Checking…</string>
+    <string name="account_server_online">Online · v%1$s</string>
+    <string name="account_server_offline">Offline</string>
+    <string name="account_offline_hint">Recordings and reviews wait on this device and are sent automatically when the connection is back.</string>
+    <string name="account_check">Check</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_version">App %1$s</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="language_system">Automatic</string>
+</resources>

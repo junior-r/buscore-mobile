@@ -1,3 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish is the default (fallback) language; English lives in values-en. -->
 <resources>
-    <string name="app_name">BusCore</string>
+    <string name="app_name" translatable="false">BusCore</string>
+    <string name="tab_library">Biblioteca</string>
+    <string name="tab_search">Buscar</string>
+    <string name="tab_study">Repasar</string>
+    <string name="tab_record">Grabar</string>
+    <string name="tab_account">Cuenta</string>
 </resources>

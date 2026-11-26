@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bc_dismiss">Dismiss</string>
+    <string name="bc_retry">Retry</string>
+    <string name="bc_ok">OK</string>
+
+    <string name="bc_error_generic">Something went wrong. Please try again.</string>
+    <string name="bc_error_network">Can\'t reach BusCore. Check your connection.</string>
+    <string name="bc_error_server">The server had a problem. Try again in a moment.</string>
+    <string name="bc_error_unauthenticated">Your session expired. Sign in again.</string>
+    <string name="bc_error_forbidden">You don\'t have permission to do this.</string>
+    <string name="bc_error_not_found">It doesn\'t exist or you have no access.</string>
+    <string name="bc_error_rate_limited">Too many attempts. Wait a minute.</string>
+    <string name="bc_error_validation">Check the data and try again.</string>
+    <string name="bc_error_query_too_short">Type at least 2 characters.</string>
+    <string name="bc_error_question_too_short">Type or say a slightly longer question.</string>
+    <string name="bc_error_live_engine">Speech recognition is unavailable right now: type your question.</string>
+    <string name="bc_error_external_ai">This category does not allow external AI.</string>
+    <string name="bc_error_duplicate">This audio was already uploaded.</string>
+    <string name="bc_error_empty_file">The file is empty.</string>
+    <string name="bc_error_link_expired">The download link expired. Try again.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Cuenta</string>
+    <string name="account_appearance">Apariencia</string>
+    <string name="account_language">Idioma</string>
+    <string name="account_server">Servidor</string>
+    <string name="account_server_checking">Comprobando…</string>
+    <string name="account_server_online">En línea · v%1$s</string>
+    <string name="account_server_offline">Sin conexión</string>
+    <string name="account_offline_hint">Las grabaciones y repasos esperan en este dispositivo y se envían solos al volver la conexión.</string>
+    <string name="account_check">Comprobar</string>
+    <string name="account_sign_out">Cerrar sesión</string>
+    <string name="account_version">App %1$s</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_system">Sistema</string>
+    <string name="language_system">Automático</string>
+    <string name="language_es" translatable="false">Español</string>
+    <string name="language_en" translatable="false">English</string>
+</resources>

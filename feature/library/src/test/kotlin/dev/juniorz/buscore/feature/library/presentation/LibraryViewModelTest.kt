@@ -1,11 +1,13 @@
 package dev.juniorz.buscore.feature.library.presentation
 
 import app.cash.turbine.test
+import dev.juniorz.buscore.core.designsystem.UiText
 import dev.juniorz.buscore.core.domain.LibraryRepository
 import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.Category
 import dev.juniorz.buscore.core.model.ClassSession
 import dev.juniorz.buscore.core.model.Topic
+import dev.juniorz.buscore.feature.library.R
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -65,6 +67,6 @@ class LibraryViewModelTest {
     @Test
     fun `waiting for transcription is shown as normal waiting`() {
         val waiting = ClassSession("s", "Clase", "t", "VRM", null, "", false, false, "WAITING_TRANSCRIPTION_API")
-        assertTrue(sessionStatusLabel(waiting).contains("se reanuda solo"))
+        assertEquals(UiText.Res(R.string.session_status_waiting), sessionStatusText(waiting))
     }
 }

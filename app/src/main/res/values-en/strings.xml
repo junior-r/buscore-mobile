@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_library">Library</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_study">Review</string>
+    <string name="tab_record">Record</string>
+    <string name="tab_account">Account</string>
+</resources>

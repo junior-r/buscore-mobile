@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.juniorz.buscore.core.domain.AuthRepository
 import dev.juniorz.buscore.core.domain.CheckBackendHealthUseCase
+import dev.juniorz.buscore.core.domain.LanguageRepository
 import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.domain.SignOutUseCase
+import dev.juniorz.buscore.core.model.AppLanguage
 import dev.juniorz.buscore.core.model.AuthState
 import dev.juniorz.buscore.core.model.ThemeMode
 import dev.juniorz.buscore.core.model.UserProfile
@@ -17,12 +19,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** "Cuenta" tab: backend status, who is signed in, appearance, sign out. */
+/** "Cuenta" tab: backend status, who is signed in, appearance, language, sign out. */
 class HomeViewModel(
     private val checkBackendHealth: CheckBackendHealthUseCase,
     private val signOut: SignOutUseCase,
     auth: AuthRepository,
     private val settings: SettingsRepository,
+    private val languages: LanguageRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Checking)
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -37,6 +40,9 @@ class HomeViewModel(
             ThemeMode.SYSTEM,
         )
 
+    private val _language = MutableStateFlow(languages.current())
+    val language: StateFlow<AppLanguage> = _language.asStateFlow()
+
     init {
         onIntent(HomeIntent.Refresh)
     }
@@ -46,6 +52,10 @@ class HomeViewModel(
             HomeIntent.Refresh -> refresh()
             HomeIntent.SignOut -> viewModelScope.launch { signOut() }
             is HomeIntent.SetTheme -> viewModelScope.launch { settings.setThemeMode(intent.mode) }
+            is HomeIntent.SetLanguage -> {
+                _language.value = intent.language
+                languages.set(intent.language)
+            }
         }
     }
 

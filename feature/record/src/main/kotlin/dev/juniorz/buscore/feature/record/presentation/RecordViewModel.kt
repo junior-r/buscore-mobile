@@ -2,6 +2,9 @@ package dev.juniorz.buscore.feature.record.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.UserMessages
+import dev.juniorz.buscore.core.designsystem.errorText
 import dev.juniorz.buscore.core.domain.ImportAudioUseCase
 import dev.juniorz.buscore.core.domain.LibraryRepository
 import dev.juniorz.buscore.core.domain.RecorderController
@@ -12,6 +15,7 @@ import dev.juniorz.buscore.core.model.RecorderState
 import dev.juniorz.buscore.core.model.Recording
 import dev.juniorz.buscore.core.model.Topic
 import dev.juniorz.buscore.core.model.UploadState
+import dev.juniorz.buscore.feature.record.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +32,6 @@ data class RecordUiState(
     val title: String = "",
     val recorder: RecorderState = RecorderState.Idle,
     val recordings: List<Recording> = emptyList(),
-    val message: String? = null,
 )
 
 sealed interface RecordIntent {
@@ -52,8 +55,6 @@ sealed interface RecordIntent {
     data class Retry(
         val clientUploadId: String,
     ) : RecordIntent
-
-    data object DismissMessage : RecordIntent
 }
 
 /**
@@ -66,8 +67,9 @@ class RecordViewModel(
     private val importAudio: ImportAudioUseCase,
     private val recordings: RecordingRepository,
     library: LibraryRepository,
+    private val messages: UserMessages,
 ) : ViewModel() {
-    private val form = MutableStateFlow(Triple<String?, String, String?>(null, "", null)) // topicId, title, message
+    private val form = MutableStateFlow(Pair<String?, String>(null, "")) // topicId, title
 
     private val serverPoll =
         flow {
@@ -80,11 +82,11 @@ class RecordViewModel(
 
     val state: StateFlow<RecordUiState> =
         combine(library.allTopics(), form, recorder.state, recordings.recordings(), serverPoll) { topics, f, rec, list, _ ->
-            RecordUiState(topics, f.first ?: topics.firstOrNull()?.id, f.second, rec, list, f.third)
+            RecordUiState(topics, f.first ?: topics.firstOrNull()?.id, f.second, rec, list)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecordUiState())
 
     fun onIntent(intent: RecordIntent) {
-        val (topic, title, _) = form.value
+        val (topic, title) = form.value
         val topicId = topic ?: state.value.topicId
         when (intent) {
             is RecordIntent.SelectTopic -> form.value = form.value.copy(first = intent.topicId)
@@ -94,22 +96,17 @@ class RecordViewModel(
             is RecordIntent.Import ->
                 viewModelScope.launch {
                     importAudio(intent.uri, topicId, title.ifBlank { null })
-                        .onSuccess { form.value = form.value.copy(second = "", third = "Archivo importado; se subirá en segundo plano.") }
-                        .onFailure { show(it) }
+                        .onSuccess {
+                            form.value = form.value.copy(second = "")
+                            messages.success(UiText.Res(R.string.record_imported))
+                        }.onFailure { show(it) }
                 }
             is RecordIntent.Retry -> viewModelScope.launch { recordings.resetForRetry(intent.clientUploadId) }
-            RecordIntent.DismissMessage -> form.value = form.value.copy(third = null)
         }
     }
 
     private fun show(error: Throwable) {
-        val text =
-            when ((error as? AppException)?.code) {
-                "TOPIC_REQUIRED" -> "Elige un tema primero (Biblioteca → abre una categoría para sincronizar sus temas)."
-                "EMPTY_FILE" -> "El archivo está vacío."
-                else -> "No se pudo: ${error.message}"
-            }
-        form.value = form.value.copy(third = text)
+        messages.error(recordErrorText((error as? AppException)?.code))
     }
 
     private companion object {
@@ -117,29 +114,39 @@ class RecordViewModel(
     }
 }
 
-/** Short Spanish label for a recording's upload + server state. */
-fun uploadLabel(r: Recording): String =
+internal fun recordErrorText(code: String?): UiText =
+    when (code) {
+        "TOPIC_REQUIRED" -> UiText.Res(R.string.record_error_topic_required)
+        else -> errorText(code)
+    }
+
+/** Short label for a recording's upload + server state. */
+fun uploadText(r: Recording): UiText =
     when (r.uploadState) {
-        UploadState.PENDING_UPLOAD -> "En cola para subir" + (r.lastError?.let { " (reintentando: $it)" } ?: "")
-        UploadState.HASHING -> "Preparando…"
-        UploadState.CREATING -> "Iniciando subida…"
-        UploadState.UPLOADING ->
-            "Subiendo ${if (r.sizeBytes > 0) (r.bytesUploaded * 100 / r.sizeBytes) else 0}%" +
-                (r.lastError?.let { " (sin conexión, se reanudará)" } ?: "")
+        UploadState.PENDING_UPLOAD ->
+            r.lastError?.let { UiText.Res(R.string.upload_queued_retrying, listOf(it)) } ?: UiText.Res(R.string.upload_queued)
+        UploadState.HASHING -> UiText.Res(R.string.upload_preparing)
+        UploadState.CREATING -> UiText.Res(R.string.upload_starting)
+        UploadState.UPLOADING -> {
+            val pct = if (r.sizeBytes > 0) (r.bytesUploaded * 100 / r.sizeBytes).toInt() else 0
+            UiText.Res(if (r.lastError != null) R.string.upload_progress_offline else R.string.upload_progress, listOf(pct))
+        }
         UploadState.UPLOADED, UploadState.SERVER_PROCESSING ->
-            if (r.serverState ==
-                "WAITING_TRANSCRIPTION_API"
-            ) {
-                "Subida. Esperando al servicio de transcripción (se reanuda solo)"
-            } else {
-                "Subida. Transcribiendo en el servidor…"
-            }
-        UploadState.SYNCED -> "Transcripción lista"
+            UiText.Res(
+                if (r.serverState ==
+                    "WAITING_TRANSCRIPTION_API"
+                ) {
+                    R.string.upload_waiting_transcription
+                } else {
+                    R.string.upload_transcribing
+                },
+            )
+        UploadState.SYNCED -> UiText.Res(R.string.upload_synced)
         UploadState.FAILED ->
             when (r.lastError) {
-                "DUPLICATE_CONTENT" -> "Este audio ya estaba subido"
-                "FORBIDDEN" -> "Sin permiso para subir a este tema"
-                "FILE_MISSING" -> "El archivo ya no existe"
-                else -> "Falló: ${r.lastError ?: r.serverState ?: "error"}"
+                "DUPLICATE_CONTENT" -> UiText.Res(R.string.upload_failed_duplicate)
+                "FORBIDDEN" -> UiText.Res(R.string.upload_failed_forbidden)
+                "FILE_MISSING" -> UiText.Res(R.string.upload_failed_missing)
+                else -> UiText.Res(R.string.upload_failed, listOf(r.lastError ?: r.serverState ?: "error"))
             }
     }

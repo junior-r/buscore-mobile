@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -54,6 +55,7 @@ import dev.juniorz.buscore.core.designsystem.Notice
 import dev.juniorz.buscore.core.designsystem.ScreenHeader
 import dev.juniorz.buscore.core.designsystem.SectionHeader
 import dev.juniorz.buscore.core.designsystem.Tone
+import dev.juniorz.buscore.feature.session.R
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -108,7 +110,7 @@ fun SessionScreen(state: SessionUiState) {
     val session = state.session
     // The player stays pinned above the transcript, so auto-follow never scrolls it away.
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(title = session?.title ?: "Cargando…", eyebrow = session?.topicName)
+        ScreenHeader(title = session?.title ?: stringResource(R.string.session_loading), eyebrow = session?.topicName)
         if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.audioUrl != null) {
@@ -121,17 +123,17 @@ fun SessionScreen(state: SessionUiState) {
                     onSeek = { fraction -> if (durationMs > 0) player.seekTo((fraction * durationMs).toLong()) },
                 )
             } else if (session != null) {
-                Notice("El audio todavía se está procesando.", tone = Tone.Info)
+                Notice(stringResource(R.string.session_audio_processing), tone = Tone.Info)
             }
             if (session != null && !session.transcriptReady) {
                 if (session.jobState == "WAITING_TRANSCRIPTION_API") {
-                    Notice("Esperando al servicio de transcripción. Se reanudará automáticamente.", tone = Tone.Warn)
+                    Notice(stringResource(R.string.session_waiting_transcription), tone = Tone.Warn)
                 } else {
-                    Notice("La transcripción aparecerá aquí cuando esté lista.", tone = Tone.Info)
+                    Notice(stringResource(R.string.session_transcript_soon), tone = Tone.Info)
                 }
             }
         }
-        if (state.segments.isNotEmpty()) SectionHeader("Transcripción")
+        if (state.segments.isNotEmpty()) SectionHeader(stringResource(R.string.session_transcript))
         LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             itemsIndexed(state.segments, key = { _, s -> s.idx }) { i, seg ->
                 val current = i == active
@@ -205,7 +207,11 @@ private fun PlayerCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { onSkip(-SKIP_MS) }, modifier = Modifier.size(52.dp)) {
-                Icon(BcIcons.Back10, contentDescription = "Atrás 10 segundos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    BcIcons.Back10,
+                    contentDescription = stringResource(R.string.session_back10),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             FilledIconButton(
                 onClick = onToggle,
@@ -215,14 +221,18 @@ private fun PlayerCard(
                 Crossfade(playing, label = "play") { isPlaying ->
                     Icon(
                         if (isPlaying) BcIcons.Pause else BcIcons.Play,
-                        contentDescription = if (isPlaying) "Pausar" else "Reproducir",
+                        contentDescription = stringResource(if (isPlaying) R.string.session_pause else R.string.session_play),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(30.dp),
                     )
                 }
             }
             IconButton(onClick = { onSkip(SKIP_MS) }, modifier = Modifier.size(52.dp)) {
-                Icon(BcIcons.Forward10, contentDescription = "Adelante 10 segundos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    BcIcons.Forward10,
+                    contentDescription = stringResource(R.string.session_forward10),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

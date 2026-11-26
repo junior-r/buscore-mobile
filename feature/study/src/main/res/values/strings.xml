@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="study_title">Repasar</string>
+    <string name="study_eyebrow">Repaso espaciado</string>
+    <string name="study_offline">Sin conexión</string>
+    <string name="study_done_title">Estás al día</string>
+    <string name="study_done_body">No hay tarjetas para repasar ahora. Vuelven justo antes de que las olvides.</string>
+    <string name="study_new">Nueva</string>
+    <string name="study_quote">«%1$s» — %2$s</string>
+    <string name="study_reveal">Mostrar respuesta</string>
+    <string name="study_offline_hint">Sin conexión: tus repasos se guardan aquí y se envían solos.</string>
+    <string name="study_type_definition">Definición</string>
+    <string name="study_type_cloze">Completar</string>
+    <string name="study_type_qa">Pregunta</string>
+    <string name="study_again">Otra vez</string>
+    <string name="study_hard">Difícil</string>
+    <string name="study_good">Bien</string>
+    <string name="study_easy">Fácil</string>
+    <plurals name="study_remaining">
+        <item quantity="one">%d por repasar</item>
+        <item quantity="other">%d por repasar</item>
+    </plurals>
+    <plurals name="study_pending">
+        <item quantity="one">%d sin sincronizar</item>
+        <item quantity="other">%d sin sincronizar</item>
+    </plurals>
+</resources>

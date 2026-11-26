@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_loading">Loading…</string>
+    <string name="session_audio_processing">The audio is still being processed.</string>
+    <string name="session_waiting_transcription">Waiting for the transcription service. It resumes automatically.</string>
+    <string name="session_transcript_soon">The transcript will appear here when it is ready.</string>
+    <string name="session_transcript">Transcript</string>
+    <string name="session_back10">Back 10 seconds</string>
+    <string name="session_forward10">Forward 10 seconds</string>
+    <string name="session_play">Play</string>
+    <string name="session_pause">Pause</string>
+</resources>

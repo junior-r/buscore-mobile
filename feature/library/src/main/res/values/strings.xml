@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Biblioteca</string>
+    <string name="library_eyebrow">Tus clases</string>
+    <string name="library_subtitle">Categorías y temas que puedes estudiar.</string>
+    <string name="library_offline">Sin conexión: mostrando lo guardado.</string>
+    <string name="library_empty_title">Nada por aquí todavía</string>
+    <string name="library_empty_body">No hay categorías que puedas ver. Desliza hacia abajo para actualizar.</string>
+    <string name="library_expand">Abrir</string>
+    <string name="library_collapse">Cerrar</string>
+    <string name="library_no_topics">Sin temas.</string>
+    <string name="library_topic">Tema</string>
+    <string name="library_minutes">%1$d min</string>
+    <string name="session_status_ready">Transcripción lista</string>
+    <string name="session_status_waiting">Esperando al servicio de transcripción (se reanuda solo)</string>
+    <string name="session_status_failed">No se pudo transcribir</string>
+    <string name="session_status_processing">Procesando…</string>
+    <string name="session_status_no_audio">Sin audio</string>
+    <string name="sessions_empty_title">Todavía no hay clases</string>
+    <string name="sessions_empty_body">Graba o importa una clase en la pestaña Grabar.</string>
+</resources>

@@ -14,6 +14,24 @@ import androidx.compose.ui.unit.dp
  * as 24 dp stroke vectors. `Icon(tint = …)` colours them.
  */
 object BcIcons {
+    val Close: ImageVector by lazy {
+        icon(
+            "Close",
+            "M18 6 6 18",
+            "m6 6 12 12",
+        )
+    }
+    val Languages: ImageVector by lazy {
+        icon(
+            "Languages",
+            "m5 8 6 6",
+            "m4 14 6-6 2-3",
+            "M2 5h12",
+            "M7 2h1",
+            "m22 22-5-10-5 10",
+            "M14 18h6",
+        )
+    }
     val Library: ImageVector by lazy {
         icon(
             "Library",

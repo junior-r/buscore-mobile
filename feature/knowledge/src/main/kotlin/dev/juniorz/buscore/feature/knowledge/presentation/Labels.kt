@@ -1,43 +1,57 @@
 package dev.juniorz.buscore.feature.knowledge.presentation
 
-/** Spanish labels for the backend enums (unknown values fall back to the raw value). */
+import androidx.compose.runtime.Composable
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.asString
+import dev.juniorz.buscore.feature.knowledge.R
+
+/** Message ids for the backend enums (unknown values fall back to the raw value). */
 private val KINDS =
     mapOf(
-        "COMPONENT" to "Componente",
-        "RAIL" to "Línea de alimentación",
-        "SIGNAL" to "Señal",
-        "CIRCUIT_STAGE" to "Etapa",
-        "TOPOLOGY" to "Topología",
-        "PROCEDURE" to "Procedimiento",
-        "MEASUREMENT_POINT" to "Punto de medición",
-        "FAILURE_MODE" to "Falla",
-        "TOOL" to "Herramienta",
-        "PRINCIPLE" to "Principio",
+        "COMPONENT" to R.string.kind_component,
+        "RAIL" to R.string.kind_rail,
+        "SIGNAL" to R.string.kind_signal,
+        "CIRCUIT_STAGE" to R.string.kind_circuit_stage,
+        "TOPOLOGY" to R.string.kind_topology,
+        "PROCEDURE" to R.string.kind_procedure,
+        "MEASUREMENT_POINT" to R.string.kind_measurement_point,
+        "FAILURE_MODE" to R.string.kind_failure_mode,
+        "TOOL" to R.string.kind_tool,
+        "PRINCIPLE" to R.string.kind_principle,
     )
 
 private val RELATIONS =
     mapOf(
-        "PART_OF" to ("es parte de" to "incluye"),
-        "POWERS" to ("alimenta a" to "es alimentado por"),
-        "ENABLES" to ("habilita" to "es habilitado por"),
-        "DRIVES" to ("excita a" to "es excitado por"),
-        "CONTROLS" to ("controla" to "es controlado por"),
-        "FEEDS_BACK" to ("realimenta a" to "recibe realimentación de"),
-        "PRECEDES" to ("va antes de" to "va después de"),
-        "MEASURED_AT" to ("se mide en" to "es punto de medición de"),
-        "FAILS_AS" to ("falla como" to "es falla de"),
-        "DIAGNOSED_BY" to ("se diagnostica con" to "sirve para diagnosticar"),
-        "SIMILAR_TO" to ("se parece a" to "se parece a"),
-        "IS_A" to ("es un(a)" to "tipo:"),
+        "PART_OF" to (R.string.rel_part_of_out to R.string.rel_part_of_in),
+        "POWERS" to (R.string.rel_powers_out to R.string.rel_powers_in),
+        "ENABLES" to (R.string.rel_enables_out to R.string.rel_enables_in),
+        "DRIVES" to (R.string.rel_drives_out to R.string.rel_drives_in),
+        "CONTROLS" to (R.string.rel_controls_out to R.string.rel_controls_in),
+        "FEEDS_BACK" to (R.string.rel_feeds_back_out to R.string.rel_feeds_back_in),
+        "PRECEDES" to (R.string.rel_precedes_out to R.string.rel_precedes_in),
+        "MEASURED_AT" to (R.string.rel_measured_at_out to R.string.rel_measured_at_in),
+        "FAILS_AS" to (R.string.rel_fails_as_out to R.string.rel_fails_as_in),
+        "DIAGNOSED_BY" to (R.string.rel_diagnosed_by_out to R.string.rel_diagnosed_by_in),
+        "SIMILAR_TO" to (R.string.rel_similar_to to R.string.rel_similar_to),
+        "IS_A" to (R.string.rel_is_a_out to R.string.rel_is_a_in),
     )
 
-fun kindLabel(kind: String): String = KINDS[kind] ?: kind
+fun kindText(kind: String): UiText = KINDS[kind]?.let { UiText.Res(it) } ?: UiText.Raw(kind)
 
 /** Relation read from the current concept's side. */
+fun relationText(
+    type: String,
+    outgoing: Boolean,
+): UiText = RELATIONS[type]?.let { UiText.Res(if (outgoing) it.first else it.second) } ?: UiText.Raw(type)
+
+@Composable
+fun kindLabel(kind: String): String = kindText(kind).asString()
+
+@Composable
 fun relationLabel(
     type: String,
     outgoing: Boolean,
-): String = RELATIONS[type]?.let { if (outgoing) it.first else it.second } ?: type
+): String = relationText(type, outgoing).asString()
 
 /** mm:ss (h:mm:ss past one hour). */
 fun formatClock(ms: Long): String {

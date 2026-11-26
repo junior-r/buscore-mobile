@@ -96,6 +96,24 @@ Rules (Konsist tests enforce them):
 - Screens follow the theme: no hard-coded colours in features; waiting states (Avra offline, AI
   quota) use `Tone.Warn` and read as normal waiting, never as errors.
 
+## 3.2 Languages and Messages
+
+- UI in **Spanish (default, `values/`) and English (`values-en/`)**: Spanish is the fallback for
+  any other phone language. Every module keeps its own `strings.xml` pair; Android lint
+  (`MissingTranslation`) fails the build if a key is missing in English.
+- Per-app language: `locales_config.xml` (Android 13+ system settings) + AppCompat
+  (`MainActivity` is an `AppCompatActivity`, `autoStoreLocales` service) before 13.
+  `LanguageRepository` (core:domain) → `AppCompatLanguageRepository` (app); the selector
+  (Automático / Español / English) lives in "Cuenta". Saved per device.
+- No user-facing literals in Kotlin. ViewModels and helpers return `UiText` (core:designsystem:
+  `Res`, `Plural`, `Raw` for server content) or `@StringRes`, resolved in composables
+  (`asString()`); tests assert ids, not wording.
+- Errors and confirmations go through `UserMessages` (app-wide Koin single) → `BcMessageHost` in
+  `AppRoot`: X to dismiss, paused while touched, max 3, above the bottom bar / keyboard, duration
+  `clamp(4 s, 1.5 s + 60 ms × chars, 10 s)`, errors ≥ 6 s, none with an action (same rule as web).
+  Copy is chosen by backend code: screen-specific mapping first, then `errorText(code)`.
+  Inline `Notice` stays for states (offline, waiting), not for errors of an action.
+
 ## 4. Offline-First Recording and Upload
 
 - **Crash-safe recording:** AAC in **ADTS** or **OGG/Opus** (no trailing index), segment rotation
