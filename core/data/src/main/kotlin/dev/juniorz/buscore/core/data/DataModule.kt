@@ -11,6 +11,7 @@ import dev.juniorz.buscore.core.data.auth.DataStoreProfileCache
 import dev.juniorz.buscore.core.data.knowledge.KnowledgeRepositoryImpl
 import dev.juniorz.buscore.core.data.library.LibraryRepositoryImpl
 import dev.juniorz.buscore.core.data.recording.RecordingRepositoryImpl
+import dev.juniorz.buscore.core.data.settings.DataStoreSettingsRepository
 import dev.juniorz.buscore.core.data.study.AskRepositoryImpl
 import dev.juniorz.buscore.core.data.study.StudyRepositoryImpl
 import dev.juniorz.buscore.core.data.update.PackageInstallerApkInstaller
@@ -22,6 +23,7 @@ import dev.juniorz.buscore.core.domain.AuthRepository
 import dev.juniorz.buscore.core.domain.KnowledgeRepository
 import dev.juniorz.buscore.core.domain.LibraryRepository
 import dev.juniorz.buscore.core.domain.RecordingRepository
+import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.domain.StudyRepository
 import dev.juniorz.buscore.core.domain.SystemRepository
 import dev.juniorz.buscore.core.domain.UpdateRepository
@@ -33,6 +35,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 private val Context.profilePrefs by preferencesDataStore(name = "profile")
+private val Context.settingsPrefs by preferencesDataStore(name = "settings")
 
 @androidx.annotation.OptIn(UnstableApi::class)
 fun dataModule(
@@ -40,6 +43,7 @@ fun dataModule(
     installedVersionCode: Int,
 ) = module {
     single<SystemRepository> { SystemRepositoryImpl(api = get(), io = Dispatchers.IO) }
+    single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsPrefs) }
     single {
         AuthRepositoryImpl(
             api = get(),

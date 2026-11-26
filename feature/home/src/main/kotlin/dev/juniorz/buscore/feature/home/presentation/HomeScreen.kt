@@ -16,9 +16,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +40,7 @@ import dev.juniorz.buscore.core.designsystem.BusCoreTheme
 import dev.juniorz.buscore.core.designsystem.ScreenHeader
 import dev.juniorz.buscore.core.designsystem.StatusPill
 import dev.juniorz.buscore.core.designsystem.Tone
+import dev.juniorz.buscore.core.model.ThemeMode
 import org.koin.androidx.compose.koinViewModel
 
 /** Stateful entry point: wires the ViewModel. */
@@ -46,11 +51,13 @@ fun HomeRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val user by viewModel.user.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     HomeScreen(
         state = state,
         onIntent = viewModel::onIntent,
         userName = user?.displayName,
         userEmail = user?.email,
+        themeMode = themeMode,
         appVersion = appVersion,
     )
 }
@@ -63,6 +70,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     userName: String? = null,
     userEmail: String? = null,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
     appVersion: String = "",
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -90,6 +98,10 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+            BcCard(Modifier.fillMaxWidth()) {
+                Text("Apariencia", style = MaterialTheme.typography.titleSmall)
+                ThemeSelector(themeMode) { onIntent(HomeIntent.SetTheme(it)) }
             }
             BcCard(Modifier.fillMaxWidth()) {
                 Text("Servidor", style = MaterialTheme.typography.titleSmall)
@@ -128,6 +140,32 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
+            )
+        }
+    }
+}
+
+private val THEME_OPTIONS = listOf(ThemeMode.LIGHT to "Claro", ThemeMode.DARK to "Oscuro", ThemeMode.SYSTEM to "Sistema")
+
+/** Light / dark / follow the phone, as one segmented control. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ThemeSelector(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        THEME_OPTIONS.forEachIndexed { index, (mode, label) ->
+            SegmentedButton(
+                selected = selected == mode,
+                onClick = { onSelect(mode) },
+                shape = SegmentedButtonDefaults.itemShape(index, THEME_OPTIONS.size),
+                colors =
+                    SegmentedButtonDefaults.colors(
+                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                label = { Text(label) },
             )
         }
     }

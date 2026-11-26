@@ -90,6 +90,9 @@ Rules (Konsist tests enforce them):
   `GradientProgress`, `BcRefreshBox` (pull to refresh), `BrandMark`.
 - Icons: `BcIcons`, Lucide outlines (ISC) as `ImageVector`s, the same set as the web app. No
   `android.R.drawable` icons in UI.
+- Theme choice (Claro / Oscuro / Sistema) lives in "Cuenta": `SettingsRepository` (core:domain)
+  → `DataStoreSettingsRepository` (DataStore `settings`, device-local, survives sign-out);
+  `MainActivity` waits for it before the first frame and matches the system-bar icons.
 - Screens follow the theme: no hard-coded colours in features; waiting states (Avra offline, AI
   quota) use `Tone.Warn` and read as normal waiting, never as errors.
 
