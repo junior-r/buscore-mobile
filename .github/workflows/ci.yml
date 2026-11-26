@@ -1,4 +1,4 @@
-# GitHub Actions: free minutes only. Release signing stays outside CI until the owner adds secrets.
+# GitHub Actions: free minutes only. Signed releases: release.yml (push to main, needs secrets).
 name: ci
 on:
   push: { branches: [main] }

@@ -5,12 +5,23 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Release signing: the owner's keystore, referenced from keystore.properties (git-ignored; CI uses
-// secrets). Never committed, never on the server (PROJECT_PROPOSAL §6.4).
+// Release signing: the owner's keystore. Locally from keystore.properties (git-ignored); in CI from
+// BUSCORE_SIGNING_* environment variables, which win when set (GitHub secrets, keystore decoded into
+// $RUNNER_TEMP, never the workspace). Never committed, never on the server (PROJECT_PROPOSAL §6.4).
 val keystoreProps =
     Properties().apply {
         val file = rootProject.file("keystore.properties")
-        if (file.exists()) file.inputStream().use(::load)
+        if (!providers.environmentVariable("BUSCORE_SIGNING_STORE_FILE").orNull.isNullOrBlank()) {
+            mapOf(
+                "storeFile" to "BUSCORE_SIGNING_STORE_FILE",
+                "storePassword" to "BUSCORE_SIGNING_STORE_PASSWORD",
+                "keyAlias" to "BUSCORE_SIGNING_KEY_ALIAS",
+                "keyPassword" to "BUSCORE_SIGNING_KEY_PASSWORD",
+            ).forEach { (key, env) -> providers.environmentVariable(env).orNull?.let { setProperty(key, it) } }
+        } else if (file.exists()) {
+            file.inputStream().use(::load)
+            getProperty("storeFile")?.let { setProperty("storeFile", rootProject.file(it).absolutePath) }
+        }
     }
 
 android {
@@ -24,7 +35,7 @@ android {
     signingConfigs {
         if (keystoreProps.getProperty("storeFile") != null) {
             create("release") {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storeFile = file(keystoreProps.getProperty("storeFile"))
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
