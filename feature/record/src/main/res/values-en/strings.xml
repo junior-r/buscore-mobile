@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Record</string>
+    <string name="record_eyebrow">New class</string>
+    <string name="record_subtitle">Record live or import audio; it uploads by itself.</string>
+    <string name="record_choose_topic">Choose a topic</string>
+    <string name="record_class_title">Class title</string>
+    <string name="record_saving">Saving recording…</string>
+    <string name="record_choose_topic_first">Choose a topic to record</string>
+    <string name="record_tap_to_record">Tap to record</string>
+    <string name="record_import_file">Import file</string>
+    <string name="record_shared_received">You received a shared audio.</string>
+    <string name="record_import">Import</string>
+    <string name="record_uploads">Uploads</string>
+    <string name="record_uploads_hint">Recordings upload by themselves when online; if the connection drops, they continue where they stopped.</string>
+    <string name="record_retry">Retry</string>
+    <string name="record_stop">Stop recording</string>
+    <string name="record_start">Record</string>
+    <string name="record_imported">File imported; it will upload in the background.</string>
+    <string name="record_error_topic_required">Choose a topic first (Library → open a category to sync its topics).</string>
+    <string name="upload_queued">Queued for upload</string>
+    <string name="upload_queued_retrying">Queued for upload (retrying: %1$s)</string>
+    <string name="upload_preparing">Preparing…</string>
+    <string name="upload_starting">Starting upload…</string>
+    <string name="upload_progress">Uploading %1$d%%</string>
+    <string name="upload_progress_offline">Uploading %1$d%% (offline, will resume)</string>
+    <string name="upload_waiting_transcription">Uploaded. Waiting for the transcription service (resumes automatically)</string>
+    <string name="upload_transcribing">Uploaded. Transcribing on the server…</string>
+    <string name="upload_synced">Transcript ready</string>
+    <string name="upload_failed_duplicate">This audio was already uploaded</string>
+    <string name="upload_failed_forbidden">No permission to upload to this topic</string>
+    <string name="upload_failed_missing">The file no longer exists</string>
+    <string name="upload_failed">Failed: %1$s</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_error_checksum">The download does not match the published SHA-256; it was discarded.</string>
+    <string name="update_error_network">Offline. Try again.</string>
+    <string name="update_error_link_expired">The link expired. Try again.</string>
+    <string name="update_error_generic">Could not update (%1$s).</string>
+    <string name="update_required">Update required</string>
+    <string name="update_required_body">This version is no longer supported. Install BusCore %1$s to continue.</string>
+    <string name="update_available">New version %1$s</string>
+    <string name="update_downloading">Downloading and verifying…</string>
+    <string name="update_permission">Allow installing apps from BusCore and try again.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_install">Update</string>
+    <string name="update_later">Later</string>
+</resources>

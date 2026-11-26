@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +56,8 @@ import dev.juniorz.buscore.core.designsystem.BcIcons
 import dev.juniorz.buscore.core.designsystem.Notice
 import dev.juniorz.buscore.core.designsystem.ScreenHeader
 import dev.juniorz.buscore.core.designsystem.Tone
+import dev.juniorz.buscore.core.designsystem.asString
+import dev.juniorz.buscore.feature.knowledge.R
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.util.Locale
@@ -124,9 +127,9 @@ fun AskRoute(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             ScreenHeader(
-                title = "Preguntar",
-                eyebrow = "Pregunta a BusCore",
-                subtitle = "Respuestas solo con lo que se dijo en tus clases.",
+                title = stringResource(R.string.ask_title),
+                eyebrow = stringResource(R.string.ask_eyebrow),
+                subtitle = stringResource(R.string.ask_subtitle),
             )
         }
         item {
@@ -134,7 +137,7 @@ fun AskRoute(
                 OutlinedTextField(
                     value = state.question,
                     onValueChange = { viewModel.onIntent(AskIntent.Edit(it)) },
-                    placeholder = { Text("¿Qué habilita el VCORE? ¿Cómo mido un MOSFET en corto?") },
+                    placeholder = { Text(stringResource(R.string.ask_placeholder)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { viewModel.onIntent(AskIntent.Submit) }),
                     shape = MaterialTheme.shapes.small,
@@ -149,7 +152,7 @@ fun AskRoute(
                         modifier = Modifier.height(48.dp),
                     ) {
                         Icon(BcIcons.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Hablar", Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.ask_talk), Modifier.padding(start = 8.dp))
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
@@ -163,14 +166,14 @@ fun AskRoute(
                         } else {
                             Icon(BcIcons.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
-                        Text("Preguntar", Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.ask_submit), Modifier.padding(start = 8.dp))
                     }
                 }
             }
         }
-        state.error?.let { item { Notice(it, Modifier.padding(horizontal = 16.dp), Tone.Danger) } }
         val a = state.answer ?: return@LazyColumn
         item {
+            val spoken = spokenText(a)?.asString().orEmpty()
             BcCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp).animateItem(), highlighted = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -180,20 +183,24 @@ fun AskRoute(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        "Respuesta",
+                        stringResource(R.string.ask_answer),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f).padding(start = 8.dp),
                     )
-                    FilledTonalButton(onClick = { viewModel.onIntent(AskIntent.Listen) }, shape = MaterialTheme.shapes.extraLarge) {
+                    FilledTonalButton(onClick = { viewModel.onIntent(AskIntent.Listen(spoken)) }, shape = MaterialTheme.shapes.extraLarge) {
                         Icon(BcIcons.Volume, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("Escuchar", Modifier.padding(start = 6.dp))
+                        Text(stringResource(R.string.ask_listen), Modifier.padding(start = 6.dp))
                     }
                 }
                 when (a.mode) {
                     "ANSWER" -> Text(a.answer.orEmpty(), style = MaterialTheme.typography.bodyLarge)
-                    "NOT_COVERED" -> Text("No encontré eso en tus clases.", style = MaterialTheme.typography.bodyLarge)
-                    else -> Notice("${a.degradedReason ?: "Sin respuesta generada."} Momentos más relevantes:", tone = Tone.Warn)
+                    "NOT_COVERED" -> Text(stringResource(R.string.ask_not_covered), style = MaterialTheme.typography.bodyLarge)
+                    else ->
+                        Notice(
+                            stringResource(R.string.ask_excerpts_intro, a.degradedReason ?: stringResource(R.string.ask_no_answer)),
+                            tone = Tone.Warn,
+                        )
                 }
             }
         }

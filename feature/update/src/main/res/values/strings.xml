@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_error_checksum">La descarga no coincide con el SHA-256 publicado; se descartó.</string>
+    <string name="update_error_network">Sin conexión. Inténtalo de nuevo.</string>
+    <string name="update_error_link_expired">El enlace caducó. Vuelve a intentarlo.</string>
+    <string name="update_error_generic">No se pudo actualizar (%1$s).</string>
+    <string name="update_required">Actualización necesaria</string>
+    <string name="update_required_body">Esta versión ya no es compatible. Instala BusCore %1$s para seguir.</string>
+    <string name="update_available">Nueva versión %1$s</string>
+    <string name="update_downloading">Descargando y verificando…</string>
+    <string name="update_permission">Permite instalar apps desde BusCore y vuelve a intentarlo.</string>
+    <string name="update_open_settings">Abrir ajustes</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_install">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+</resources>

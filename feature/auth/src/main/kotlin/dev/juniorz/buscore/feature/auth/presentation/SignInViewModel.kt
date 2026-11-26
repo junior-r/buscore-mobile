@@ -2,8 +2,12 @@ package dev.juniorz.buscore.feature.auth.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.UserMessages
+import dev.juniorz.buscore.core.designsystem.errorText
 import dev.juniorz.buscore.core.domain.SignInUseCase
 import dev.juniorz.buscore.core.model.AppException
+import dev.juniorz.buscore.feature.auth.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +36,7 @@ sealed interface SignInIntent {
 /** On success the app switches to the signed-in graph (it observes AuthRepository.state). */
 class SignInViewModel(
     private val signIn: SignInUseCase,
+    private val messages: UserMessages,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SignInUiState())
     val state: StateFlow<SignInUiState> = _state.asStateFlow()
@@ -60,6 +65,16 @@ class SignInViewModel(
                     password = if (result.isSuccess) "" else it.password,
                 )
             }
+            _state.value.errorCode?.let { messages.error(signInErrorText(it)) }
         }
     }
 }
+
+/** Sign-in wording for its own codes; the rest (RATE_LIMITED, NETWORK…) use the shared copy. */
+internal fun signInErrorText(code: String): UiText =
+    when (code) {
+        "INVALID_CREDENTIALS" -> UiText.Res(R.string.sign_in_error_credentials)
+        "ACCOUNT_DISABLED" -> UiText.Res(R.string.sign_in_error_disabled)
+        "INVALID_INPUT" -> UiText.Res(R.string.sign_in_error_input)
+        else -> errorText(code)
+    }

@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -44,6 +45,7 @@ import dev.juniorz.buscore.core.designsystem.StatusPill
 import dev.juniorz.buscore.core.designsystem.Tone
 import dev.juniorz.buscore.core.model.ConceptSummary
 import dev.juniorz.buscore.core.model.SearchHit
+import dev.juniorz.buscore.feature.knowledge.R
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -59,12 +61,12 @@ fun SearchRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { ScreenHeader(title = "Buscar", eyebrow = "Conocimiento") }
+        item { ScreenHeader(title = stringResource(R.string.search_title), eyebrow = stringResource(R.string.knowledge_eyebrow)) }
         item {
             OutlinedTextField(
                 value = state.query,
                 onValueChange = { viewModel.onIntent(SearchIntent.Edit(it)) },
-                placeholder = { Text("IRF3205, fase del VRM…", maxLines = 1) },
+                placeholder = { Text(stringResource(R.string.search_placeholder), maxLines = 1) },
                 leadingIcon = { Icon(BcIcons.Search, contentDescription = null) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.extraLarge,
@@ -75,45 +77,44 @@ fun SearchRoute(
         }
         item {
             Row(Gutter, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShortcutChip("Preguntar", BcIcons.Ask, onAsk)
-                ShortcutChip("Conceptos", BcIcons.Lightbulb, onConcepts)
+                ShortcutChip(stringResource(R.string.ask_title), BcIcons.Ask, onAsk)
+                ShortcutChip(stringResource(R.string.concepts_title), BcIcons.Lightbulb, onConcepts)
             }
         }
         if (state.searching) item { LinearProgressIndicator(Gutter.fillMaxWidth()) }
-        state.error?.let { item { Notice(it, Gutter, Tone.Danger) } }
         val result = state.result
         if (result == null) {
             if (!state.searching) {
                 item {
                     EmptyState(
                         BcIcons.Search,
-                        "Busca en tus clases",
-                        body = "Un número de parte, un concepto o una pregunta: te llevo al segundo exacto donde se explicó.",
+                        stringResource(R.string.search_empty_title),
+                        body = stringResource(R.string.search_empty_body),
                     )
                 }
             }
             return@LazyColumn
         }
-        if (result.fromCache) item { Notice("Sin conexión: resultados guardados de esta búsqueda.", Gutter, Tone.Warn) }
+        if (result.fromCache) item { Notice(stringResource(R.string.search_from_cache), Gutter, Tone.Warn) }
         if ("semantic" in
             result.degraded
         ) {
-            item { Notice("Búsqueda por significado no disponible: solo palabras y términos.", Gutter, Tone.Warn) }
+            item { Notice(stringResource(R.string.search_degraded), Gutter, Tone.Warn) }
         }
         if (result.concepts.isNotEmpty()) {
-            item { SectionHeader("Conceptos") }
+            item { SectionHeader(stringResource(R.string.concepts_title)) }
             items(result.concepts, key = { "c-${it.id}" }) { c -> ConceptRow(c, onConcept, Modifier.animateItem()) }
         }
         if (result.hits.isEmpty()) {
             item {
                 EmptyState(
                     BcIcons.Search,
-                    "Sin resultados para «${result.query}»",
-                    body = "Prueba con otra palabra o un número de parte.",
+                    stringResource(R.string.search_no_results, result.query),
+                    body = stringResource(R.string.search_no_results_body),
                 )
             }
         } else {
-            item { SectionHeader("En clase") }
+            item { SectionHeader(stringResource(R.string.concept_in_class)) }
             items(result.hits, key = {
                 "${it.sessionId}-${it.startMs}-${it.snippet.hashCode()}"
             }) { hit -> HitRow(hit, onSession, Modifier.animateItem()) }
@@ -157,14 +158,25 @@ private fun HitRow(
                 )
                 Text(highlighted(hit), style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    hit.matchedBy.forEach { StatusPill(MATCH_LABELS[it] ?: it, MATCH_TONES[it] ?: Tone.Neutral) }
+                    hit.matchedBy.forEach {
+                        StatusPill(
+                            MATCH_LABELS[it]?.let { id -> stringResource(id) } ?: it,
+                            MATCH_TONES[it] ?: Tone.Neutral,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-private val MATCH_LABELS = mapOf("semantic" to "Significado", "keyword" to "Palabras", "term" to "Término exacto", "title" to "Título")
+private val MATCH_LABELS =
+    mapOf(
+        "semantic" to R.string.match_semantic,
+        "keyword" to R.string.match_keyword,
+        "term" to R.string.match_term,
+        "title" to R.string.match_title,
+    )
 private val MATCH_TONES = mapOf("semantic" to Tone.Info, "keyword" to Tone.Neutral, "term" to Tone.Accent, "title" to Tone.Success)
 
 @Composable
@@ -192,21 +204,27 @@ fun ConceptsRoute(
             contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { ScreenHeader(title = "Conceptos", eyebrow = "Conocimiento") }
+            item { ScreenHeader(title = stringResource(R.string.concepts_title), eyebrow = stringResource(R.string.knowledge_eyebrow)) }
             item {
                 OutlinedTextField(
                     value = state.filter,
                     onValueChange = viewModel::onFilter,
-                    placeholder = { Text("Filtrar: MOSFET, fase, PP3V3_S5…") },
+                    placeholder = { Text(stringResource(R.string.concepts_filter)) },
                     leadingIcon = { Icon(BcIcons.Search, contentDescription = null) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.extraLarge,
                     modifier = Gutter.fillMaxWidth(),
                 )
             }
-            if (state.offline) item { Notice("Sin conexión: mostrando lo guardado.", Gutter, Tone.Warn) }
+            if (state.offline) item { Notice(stringResource(R.string.knowledge_offline), Gutter, Tone.Warn) }
             if (state.concepts.isEmpty() && !state.refreshing) {
-                item { EmptyState(BcIcons.Lightbulb, "Aún no hay conceptos", body = "Aparecen cuando una clase termina de analizarse.") }
+                item {
+                    EmptyState(
+                        BcIcons.Lightbulb,
+                        stringResource(R.string.concepts_empty_title),
+                        body = stringResource(R.string.concepts_empty_body),
+                    )
+                }
             }
             items(state.concepts, key = { it.id }) { c -> ConceptRow(c, onConcept, Modifier.animateItem()) }
         }
@@ -241,14 +259,14 @@ fun ConceptDetailRoute(
     val concept = state.concept
     Column(Modifier.fillMaxSize()) {
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (state.offline) Notice("Sin conexión: mostrando lo guardado.", Gutter.padding(top = 8.dp), Tone.Warn)
+        if (state.offline) Notice(stringResource(R.string.knowledge_offline), Gutter.padding(top = 8.dp), Tone.Warn)
         if (concept == null) {
             EmptyState(
                 BcIcons.Lightbulb,
                 when {
-                    state.gone -> "Este concepto ya no existe o no tienes acceso."
-                    state.loading -> "Cargando…"
-                    else -> "No disponible sin conexión."
+                    state.gone -> stringResource(R.string.concept_gone)
+                    state.loading -> stringResource(R.string.knowledge_loading)
+                    else -> stringResource(R.string.concept_offline_unavailable)
                 },
             )
             return@Column
@@ -257,7 +275,7 @@ fun ConceptDetailRoute(
             item {
                 ScreenHeader(title = concept.summary.name, eyebrow = kindLabel(concept.summary.kind))
                 Column(Gutter, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (!concept.summary.verified) StatusPill("Sin verificar", Tone.Warn)
+                    if (!concept.summary.verified) StatusPill(stringResource(R.string.concept_unverified), Tone.Warn)
                     Text(
                         concept.summary.definition,
                         style = MaterialTheme.typography.bodyLarge,
@@ -265,11 +283,15 @@ fun ConceptDetailRoute(
                     )
                     val also = (concept.aliases + concept.partNumbers).distinct().filter { it != concept.summary.name }
                     if (also.isNotEmpty()) {
-                        Text("También: ${also.joinToString(" · ")}", style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.concept_also, also.joinToString(" · ")),
+                            style = MonoStyle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
-            if (concept.mentions.isNotEmpty()) item { SectionHeader("En clase") }
+            if (concept.mentions.isNotEmpty()) item { SectionHeader(stringResource(R.string.concept_in_class)) }
             items(concept.mentions, key = { "m-${it.sessionId}-${it.startMs}-${it.quote.hashCode()}" }) { m ->
                 BcCard(Gutter.fillMaxWidth(), onClick = { onSession(m.sessionId) }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -280,7 +302,7 @@ fun ConceptDetailRoute(
                             modifier = Modifier.size(20.dp),
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("«${m.quote}»", style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.concept_quote, m.quote), style = MaterialTheme.typography.bodyMedium)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(formatClock(m.startMs), style = MonoStyle, color = MaterialTheme.colorScheme.primary)
                                 Text(
@@ -292,14 +314,14 @@ fun ConceptDetailRoute(
                                 )
                             }
                             StatusPill(
-                                if (m.grounded) "Cita verificada" else "Cita sin verificar",
+                                stringResource(if (m.grounded) R.string.concept_quote_verified else R.string.concept_quote_unverified),
                                 if (m.grounded) Tone.Success else Tone.Warn,
                             )
                         }
                     }
                 }
             }
-            if (concept.relations.isNotEmpty()) item { SectionHeader("Relaciones") }
+            if (concept.relations.isNotEmpty()) item { SectionHeader(stringResource(R.string.concept_relations)) }
             items(concept.relations, key = { "r-${it.type}-${it.outgoing}-${it.otherId}" }) { r ->
                 BcListRow(
                     title = r.otherName,
@@ -310,7 +332,7 @@ fun ConceptDetailRoute(
                     subtitle = relationLabel(r.type, r.outgoing),
                 )
             }
-            if (concept.measurements.isNotEmpty()) item { SectionHeader("Valores mencionados") }
+            if (concept.measurements.isNotEmpty()) item { SectionHeader(stringResource(R.string.concept_values)) }
             items(concept.measurements, key = { "v-${it.sessionId}-${it.startMs}-${it.value}" }) { v ->
                 BcCard(Gutter.fillMaxWidth(), onClick = { onSession(v.sessionId) }) {
                     Text(v.subject, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

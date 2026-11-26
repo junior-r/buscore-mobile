@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.juniorz.buscore.core.designsystem.BcCard
@@ -36,7 +37,10 @@ import dev.juniorz.buscore.core.designsystem.Notice
 import dev.juniorz.buscore.core.designsystem.ScreenHeader
 import dev.juniorz.buscore.core.designsystem.StatusPill
 import dev.juniorz.buscore.core.designsystem.Tone
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.asString
 import dev.juniorz.buscore.core.model.ClassSession
+import dev.juniorz.buscore.feature.library.R
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -53,12 +57,16 @@ fun LibraryRoute(
     ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                ScreenHeader(title = "Biblioteca", eyebrow = "Tus clases", subtitle = "Categorías y temas que puedes estudiar.")
+                ScreenHeader(
+                    title = stringResource(R.string.library_title),
+                    eyebrow = stringResource(R.string.library_eyebrow),
+                    subtitle = stringResource(R.string.library_subtitle),
+                )
             }
             if (state.offline) {
                 item {
                     Notice(
-                        "Sin conexión: mostrando lo guardado.",
+                        stringResource(R.string.library_offline),
                         Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                         Tone.Warn,
                     )
@@ -68,8 +76,8 @@ fun LibraryRoute(
                 item {
                     EmptyState(
                         BcIcons.Folder,
-                        "Nada por aquí todavía",
-                        body = "No hay categorías que puedas ver. Desliza hacia abajo para actualizar.",
+                        stringResource(R.string.library_empty_title),
+                        body = stringResource(R.string.library_empty_body),
                     )
                 }
             }
@@ -83,7 +91,7 @@ fun LibraryRoute(
                             Text(cat.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             Icon(
                                 BcIcons.ChevronRight,
-                                contentDescription = if (open) "Cerrar" else "Abrir",
+                                contentDescription = stringResource(if (open) R.string.library_collapse else R.string.library_expand),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp).rotate(turn),
                             )
@@ -93,7 +101,7 @@ fun LibraryRoute(
                         Column(Modifier.padding(start = 20.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (state.topics.isEmpty()) {
                                 Text(
-                                    "Sin temas.",
+                                    stringResource(R.string.library_no_topics),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -128,9 +136,15 @@ fun SessionListRoute(
             contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { ScreenHeader(title = topicName, eyebrow = "Tema") }
+            item { ScreenHeader(title = topicName, eyebrow = stringResource(R.string.library_topic)) }
             if (state.sessions.isEmpty() && !state.refreshing) {
-                item { EmptyState(BcIcons.AudioLines, "Todavía no hay clases", body = "Graba o importa una clase en la pestaña Grabar.") }
+                item {
+                    EmptyState(
+                        BcIcons.AudioLines,
+                        stringResource(R.string.sessions_empty_title),
+                        body = stringResource(R.string.sessions_empty_body),
+                    )
+                }
             }
             items(state.sessions, key = { it.id }) { session ->
                 SessionRow(session, Modifier.animateItem().padding(horizontal = 16.dp)) { onSession(session.id) }
@@ -151,8 +165,8 @@ private fun SessionRow(
         onClick = onClick,
         modifier = modifier,
         icon = BcIcons.AudioLines,
-        subtitle = session.durationSec?.let { "${(it / 60).toInt()} min" },
-        trailing = { StatusPill(sessionStatusLabel(session), tone, pulse, Modifier.padding(top = 6.dp)) },
+        subtitle = session.durationSec?.let { stringResource(R.string.library_minutes, (it / 60).toInt()) },
+        trailing = { StatusPill(sessionStatusText(session).asString(), tone, pulse, Modifier.padding(top = 6.dp)) },
     )
 }
 
@@ -167,11 +181,11 @@ internal fun sessionStatusTone(session: ClassSession): Pair<Tone, Boolean> =
     }
 
 /** WAITING_TRANSCRIPTION_API is normal: it resumes automatically. */
-fun sessionStatusLabel(session: ClassSession): String =
+fun sessionStatusText(session: ClassSession): UiText =
     when {
-        session.transcriptReady -> "Transcripción lista" + (session.durationSec?.let { " · ${(it / 60).toInt()} min" } ?: "")
-        session.jobState == "WAITING_TRANSCRIPTION_API" -> "Esperando al servicio de transcripción (se reanuda solo)"
-        session.jobState == "FAILED_PERMANENT" -> "No se pudo transcribir"
-        session.jobState != null -> "Procesando…"
-        else -> "Sin audio"
+        session.transcriptReady -> UiText.Res(R.string.session_status_ready)
+        session.jobState == "WAITING_TRANSCRIPTION_API" -> UiText.Res(R.string.session_status_waiting)
+        session.jobState == "FAILED_PERMANENT" -> UiText.Res(R.string.session_status_failed)
+        session.jobState != null -> UiText.Res(R.string.session_status_processing)
+        else -> UiText.Res(R.string.session_status_no_audio)
     }

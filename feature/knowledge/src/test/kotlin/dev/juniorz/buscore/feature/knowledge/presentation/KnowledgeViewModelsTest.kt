@@ -1,10 +1,14 @@
 package dev.juniorz.buscore.feature.knowledge.presentation
 
 import app.cash.turbine.test
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.UserMessages
+import dev.juniorz.buscore.core.designsystem.errorText
 import dev.juniorz.buscore.core.domain.KnowledgeRepository
 import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.ConceptSummary
 import dev.juniorz.buscore.core.model.SearchResult
+import dev.juniorz.buscore.feature.knowledge.R
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -40,22 +44,27 @@ class KnowledgeViewModelsTest {
         runTest {
             val cached = SearchResult("IRF3205", listOf("IRF3205"), emptyList(), listOf(vrm), emptyList(), fromCache = true)
             coEvery { repo.search("IRF3205") } returns Result.success(cached)
-            val vm = SearchViewModel(repo)
+            val vm = SearchViewModel(repo, UserMessages())
             vm.onIntent(SearchIntent.Edit("  IRF3205 "))
             vm.onIntent(SearchIntent.Submit)
             val state = vm.state.value
             assertEquals(cached, state.result)
             assertTrue(state.result!!.fromCache)
-            assertNull(state.error)
         }
 
     @Test
     fun `too short queries are refused without calling the backend`() =
         runTest {
-            val vm = SearchViewModel(repo)
+            val messages = UserMessages()
+            val vm = SearchViewModel(repo, messages)
             vm.onIntent(SearchIntent.Edit("a"))
             vm.onIntent(SearchIntent.Submit)
-            assertEquals("Escribe al menos 2 caracteres.", vm.state.value.error)
+            assertEquals(
+                errorText("QUERY_TOO_SHORT"),
+                messages.shown.value
+                    .single()
+                    .message.text,
+            )
             coVerify(exactly = 0) { repo.search(any()) }
         }
 
@@ -63,10 +72,16 @@ class KnowledgeViewModelsTest {
     fun `offline search without a cached answer explains why`() =
         runTest {
             coEvery { repo.search(any()) } returns Result.failure(AppException("NETWORK"))
-            val vm = SearchViewModel(repo)
+            val messages = UserMessages()
+            val vm = SearchViewModel(repo, messages)
             vm.onIntent(SearchIntent.Edit("fase"))
             vm.onIntent(SearchIntent.Submit)
-            assertEquals("Sin conexión y sin resultados guardados para esta búsqueda.", vm.state.value.error)
+            assertEquals(
+                UiText.Res(R.string.search_error_offline),
+                messages.shown.value
+                    .single()
+                    .message.text,
+            )
         }
 
     @Test
@@ -99,9 +114,10 @@ class KnowledgeViewModelsTest {
 
     @Test
     fun `labels and clock`() {
-        assertEquals("alimenta a", relationLabel("POWERS", outgoing = true))
-        assertEquals("es alimentado por", relationLabel("POWERS", outgoing = false))
-        assertEquals("Línea de alimentación", kindLabel("RAIL"))
+        assertEquals(UiText.Res(R.string.rel_powers_out), relationText("POWERS", outgoing = true))
+        assertEquals(UiText.Res(R.string.rel_powers_in), relationText("POWERS", outgoing = false))
+        assertEquals(UiText.Res(R.string.kind_rail), kindText("RAIL"))
+        assertEquals(UiText.Raw("NEW_KIND"), kindText("NEW_KIND"))
         assertEquals("1:05", formatClock(65_000))
         assertEquals("1:00:05", formatClock(3_605_000))
     }

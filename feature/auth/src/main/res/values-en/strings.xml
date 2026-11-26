@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_title">Sign in to BusCore</string>
+    <string name="sign_in_intro">Your second brain for computer electronics. Invite only.</string>
+    <string name="sign_in_email">Email</string>
+    <string name="sign_in_password">Password</string>
+    <string name="sign_in_show">Show</string>
+    <string name="sign_in_hide">Hide</string>
+    <string name="sign_in_submit">Sign in</string>
+    <string name="sign_in_error_credentials">Wrong email or password.</string>
+    <string name="sign_in_error_disabled">This account is disabled.</string>
+    <string name="sign_in_error_input">Enter your email and password.</string>
+</resources>

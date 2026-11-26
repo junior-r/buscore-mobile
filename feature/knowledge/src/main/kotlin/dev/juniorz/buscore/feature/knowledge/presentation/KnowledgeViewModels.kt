@@ -2,11 +2,15 @@ package dev.juniorz.buscore.feature.knowledge.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.juniorz.buscore.core.designsystem.UiText
+import dev.juniorz.buscore.core.designsystem.UserMessages
+import dev.juniorz.buscore.core.designsystem.errorText
 import dev.juniorz.buscore.core.domain.KnowledgeRepository
 import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.ConceptDetail
 import dev.juniorz.buscore.core.model.ConceptSummary
 import dev.juniorz.buscore.core.model.SearchResult
+import dev.juniorz.buscore.feature.knowledge.R
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,8 +25,6 @@ data class SearchUiState(
     val query: String = "",
     val searching: Boolean = false,
     val result: SearchResult? = null,
-    /** User-facing error (no cached answer to show). */
-    val error: String? = null,
 )
 
 sealed interface SearchIntent {
@@ -36,6 +38,7 @@ sealed interface SearchIntent {
 /** Hybrid search: online, or the cached answer of the same query when offline. */
 class SearchViewModel(
     private val knowledge: KnowledgeRepository,
+    private val messages: UserMessages,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
@@ -51,17 +54,20 @@ class SearchViewModel(
     private fun submit() {
         val query = _state.value.query.trim()
         if (query.length < 2) {
-            _state.update { it.copy(error = "Escribe al menos 2 caracteres.") }
+            messages.error(errorText("QUERY_TOO_SHORT"))
             return
         }
         running?.cancel()
         running =
             viewModelScope.launch {
-                _state.update { it.copy(searching = true, error = null) }
+                _state.update { it.copy(searching = true) }
                 knowledge
                     .search(query)
                     .onSuccess { r -> _state.update { it.copy(searching = false, result = r) } }
-                    .onFailure { e -> _state.update { it.copy(searching = false, error = errorMessage(e)) } }
+                    .onFailure { e ->
+                        _state.update { it.copy(searching = false) }
+                        messages.error(searchErrorText(e))
+                    }
             }
     }
 }
@@ -135,9 +141,9 @@ private fun ConceptSummary.matches(filter: String): Boolean {
     return f.isEmpty() || name.contains(f, ignoreCase = true) || definition.contains(f, ignoreCase = true)
 }
 
-internal fun errorMessage(e: Throwable): String =
-    when ((e as? AppException)?.code) {
-        "NETWORK" -> "Sin conexión y sin resultados guardados para esta búsqueda."
-        "QUERY_TOO_SHORT" -> "Escribe al menos 2 caracteres."
-        else -> "No se pudo buscar."
+internal fun searchErrorText(e: Throwable): UiText =
+    when (val code = (e as? AppException)?.code) {
+        "NETWORK" -> UiText.Res(R.string.search_error_offline)
+        null -> UiText.Res(R.string.search_error_generic)
+        else -> errorText(code)
     }

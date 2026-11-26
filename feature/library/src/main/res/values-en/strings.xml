@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Library</string>
+    <string name="library_eyebrow">Your classes</string>
+    <string name="library_subtitle">Categories and topics you can study.</string>
+    <string name="library_offline">Offline: showing what is saved.</string>
+    <string name="library_empty_title">Nothing here yet</string>
+    <string name="library_empty_body">There are no categories you can see. Pull down to refresh.</string>
+    <string name="library_expand">Open</string>
+    <string name="library_collapse">Close</string>
+    <string name="library_no_topics">No topics.</string>
+    <string name="library_topic">Topic</string>
+    <string name="library_minutes">%1$d min</string>
+    <string name="session_status_ready">Transcript ready</string>
+    <string name="session_status_waiting">Waiting for the transcription service (resumes automatically)</string>
+    <string name="session_status_failed">Could not transcribe</string>
+    <string name="session_status_processing">Processing…</string>
+    <string name="session_status_no_audio">No audio</string>
+    <string name="sessions_empty_title">No classes yet</string>
+    <string name="sessions_empty_body">Record or import a class in the Record tab.</string>
+</resources>

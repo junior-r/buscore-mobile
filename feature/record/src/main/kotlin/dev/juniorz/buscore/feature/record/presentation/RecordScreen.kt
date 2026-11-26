@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -63,10 +64,12 @@ import dev.juniorz.buscore.core.designsystem.ScreenHeader
 import dev.juniorz.buscore.core.designsystem.SectionHeader
 import dev.juniorz.buscore.core.designsystem.StatusPill
 import dev.juniorz.buscore.core.designsystem.Tone
+import dev.juniorz.buscore.core.designsystem.asString
 import dev.juniorz.buscore.core.designsystem.pressScale
 import dev.juniorz.buscore.core.model.RecorderState
 import dev.juniorz.buscore.core.model.Recording
 import dev.juniorz.buscore.core.model.UploadState
+import dev.juniorz.buscore.feature.record.R
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -133,6 +136,7 @@ private fun RecordButton(
         label = "ring",
     )
     val interaction = remember { MutableInteractionSource() }
+    val stopOrRecord = stringResource(if (recording) R.string.record_stop else R.string.record_start)
     Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
         if (recording) {
             Box(
@@ -156,7 +160,7 @@ private fun RecordButton(
                         else -> MaterialTheme.colorScheme.surfaceContainerHighest
                     },
                 ).clickable(interaction, ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = if (recording) "Detener grabación" else "Grabar" },
+                .semantics { contentDescription = stopOrRecord },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -189,7 +193,13 @@ fun RecordScreen(
         }
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { ScreenHeader(title = "Grabar", eyebrow = "Nueva clase", subtitle = "Graba en vivo o importa un audio; se sube solo.") }
+        item {
+            ScreenHeader(
+                title = stringResource(R.string.record_title),
+                eyebrow = stringResource(R.string.record_eyebrow),
+                subtitle = stringResource(R.string.record_subtitle),
+            )
+        }
         item {
             BcCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Box {
@@ -201,7 +211,7 @@ fun RecordScreen(
                     ) {
                         Icon(BcIcons.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(
-                            state.topics.firstOrNull { it.id == state.topicId }?.name ?: "Elige un tema",
+                            state.topics.firstOrNull { it.id == state.topicId }?.name ?: stringResource(R.string.record_choose_topic),
                             modifier = Modifier.weight(1f).padding(start = 10.dp),
                             maxLines = 1,
                         )
@@ -219,7 +229,7 @@ fun RecordScreen(
                 OutlinedTextField(
                     value = state.title,
                     onValueChange = { onIntent(RecordIntent.TitleChanged(it)) },
-                    label = { Text("Título de la clase") },
+                    label = { Text(stringResource(R.string.record_class_title)) },
                     singleLine = true,
                     enabled = recording == null,
                     shape = MaterialTheme.shapes.small,
@@ -232,7 +242,11 @@ fun RecordScreen(
                 when (state.recorder) {
                     RecorderState.Saving -> {
                         CircularProgressIndicator()
-                        Text("Guardando grabación…", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.record_saving),
+                            Modifier.padding(top = 12.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                     else -> {
                         RecordButton(
@@ -244,9 +258,9 @@ fun RecordScreen(
                             if (recording != null) {
                                 "${elapsed / 60000}:${"%02d".format((elapsed / 1000) % 60)}"
                             } else if (state.topicId == null) {
-                                "Elige un tema para grabar"
+                                stringResource(R.string.record_choose_topic_first)
                             } else {
-                                "Toca para grabar"
+                                stringResource(R.string.record_tap_to_record)
                             },
                             style =
                                 if (recording !=
@@ -261,7 +275,7 @@ fun RecordScreen(
                         if (recording == null) {
                             TextButton(onClick = onPick, enabled = state.topicId != null, modifier = Modifier.padding(top = 4.dp)) {
                                 Icon(BcIcons.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("Importar archivo", Modifier.padding(start = 8.dp))
+                                Text(stringResource(R.string.record_import_file), Modifier.padding(start = 8.dp))
                             }
                         }
                     }
@@ -271,23 +285,16 @@ fun RecordScreen(
         (state.recorder as? RecorderState.Failed)?.let { item { Notice(it.reason, Modifier.padding(horizontal = 16.dp), Tone.Danger) } }
         if (sharedUri != null) {
             item {
-                Notice("Recibiste un audio compartido.", Modifier.padding(horizontal = 16.dp), Tone.Info) {
-                    TextButton(onClick = onImportShared, enabled = state.topicId != null) { Text("Importar") }
+                Notice(stringResource(R.string.record_shared_received), Modifier.padding(horizontal = 16.dp), Tone.Info) {
+                    TextButton(onClick = onImportShared, enabled = state.topicId != null) { Text(stringResource(R.string.record_import)) }
                 }
             }
         }
-        state.message?.let {
-            item {
-                Notice(it, Modifier.padding(horizontal = 16.dp), Tone.Success) {
-                    TextButton(onClick = { onIntent(RecordIntent.DismissMessage) }) { Text("OK") }
-                }
-            }
-        }
-        item { SectionHeader("Subidas") }
+        item { SectionHeader(stringResource(R.string.record_uploads)) }
         if (state.recordings.isEmpty()) {
             item {
                 Text(
-                    "Las grabaciones se suben solas cuando hay conexión; si se corta, continúan donde quedaron.",
+                    stringResource(R.string.record_uploads_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -304,13 +311,15 @@ fun RecordScreen(
                     IconBadge(BcIcons.AudioLines, Tone.Accent, size = 40.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(r.title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-                        StatusPill(uploadLabel(r), tone, pulse)
+                        StatusPill(uploadText(r).asString(), tone, pulse)
                         if (r.uploadState == UploadState.UPLOADING && r.sizeBytes > 0) {
                             GradientProgress(r.bytesUploaded.toFloat() / r.sizeBytes)
                         }
                     }
                     if (r.uploadState == UploadState.FAILED && r.lastError !in setOf("DUPLICATE_CONTENT", "FILE_MISSING")) {
-                        TextButton(onClick = { onIntent(RecordIntent.Retry(r.clientUploadId)) }) { Text("Reintentar") }
+                        TextButton(
+                            onClick = { onIntent(RecordIntent.Retry(r.clientUploadId)) },
+                        ) { Text(stringResource(R.string.record_retry)) }
                     }
                 }
             }

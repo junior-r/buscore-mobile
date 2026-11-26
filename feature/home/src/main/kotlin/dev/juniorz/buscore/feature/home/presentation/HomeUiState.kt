@@ -1,5 +1,6 @@
 package dev.juniorz.buscore.feature.home.presentation
 
+import dev.juniorz.buscore.core.model.AppLanguage
 import dev.juniorz.buscore.core.model.ThemeMode
 
 sealed interface HomeUiState {
@@ -19,5 +20,9 @@ sealed interface HomeIntent {
 
     data class SetTheme(
         val mode: ThemeMode,
+    ) : HomeIntent
+
+    data class SetLanguage(
+        val language: AppLanguage,
     ) : HomeIntent
 }

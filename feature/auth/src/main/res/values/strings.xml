@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_title">Entrar a BusCore</string>
+    <string name="sign_in_intro">Tu segundo cerebro para electrónica de computadoras. Acceso solo por invitación.</string>
+    <string name="sign_in_email">Correo</string>
+    <string name="sign_in_password">Contraseña</string>
+    <string name="sign_in_show">Ver</string>
+    <string name="sign_in_hide">Ocultar</string>
+    <string name="sign_in_submit">Entrar</string>
+    <string name="sign_in_error_credentials">Correo o contraseña incorrectos.</string>
+    <string name="sign_in_error_disabled">Esta cuenta está desactivada.</string>
+    <string name="sign_in_error_input">Escribe tu correo y contraseña.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Grabar</string>
+    <string name="record_eyebrow">Nueva clase</string>
+    <string name="record_subtitle">Graba en vivo o importa un audio; se sube solo.</string>
+    <string name="record_choose_topic">Elige un tema</string>
+    <string name="record_class_title">Título de la clase</string>
+    <string name="record_saving">Guardando grabación…</string>
+    <string name="record_choose_topic_first">Elige un tema para grabar</string>
+    <string name="record_tap_to_record">Toca para grabar</string>
+    <string name="record_import_file">Importar archivo</string>
+    <string name="record_shared_received">Recibiste un audio compartido.</string>
+    <string name="record_import">Importar</string>
+    <string name="record_uploads">Subidas</string>
+    <string name="record_uploads_hint">Las grabaciones se suben solas cuando hay conexión; si se corta, continúan donde quedaron.</string>
+    <string name="record_retry">Reintentar</string>
+    <string name="record_stop">Detener grabación</string>
+    <string name="record_start">Grabar</string>
+    <string name="record_imported">Archivo importado; se subirá en segundo plano.</string>
+    <string name="record_error_topic_required">Elige un tema primero (Biblioteca → abre una categoría para sincronizar sus temas).</string>
+    <string name="upload_queued">En cola para subir</string>
+    <string name="upload_queued_retrying">En cola para subir (reintentando: %1$s)</string>
+    <string name="upload_preparing">Preparando…</string>
+    <string name="upload_starting">Iniciando subida…</string>
+    <string name="upload_progress">Subiendo %1$d%%</string>
+    <string name="upload_progress_offline">Subiendo %1$d%% (sin conexión, se reanudará)</string>
+    <string name="upload_waiting_transcription">Subida. Esperando al servicio de transcripción (se reanuda solo)</string>
+    <string name="upload_transcribing">Subida. Transcribiendo en el servidor…</string>
+    <string name="upload_synced">Transcripción lista</string>
+    <string name="upload_failed_duplicate">Este audio ya estaba subido</string>
+    <string name="upload_failed_forbidden">Sin permiso para subir a este tema</string>
+    <string name="upload_failed_missing">El archivo ya no existe</string>
+    <string name="upload_failed">Falló: %1$s</string>
+</resources>
