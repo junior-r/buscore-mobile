@@ -12,6 +12,7 @@ import dev.juniorz.buscore.core.network.generated.model.CreateTopicRequest
 import dev.juniorz.buscore.core.network.generated.model.CurrentUserOutput
 import dev.juniorz.buscore.core.network.generated.model.QaResultOutput
 import dev.juniorz.buscore.core.network.generated.model.RefreshRequest
+import dev.juniorz.buscore.core.network.generated.model.ReorderAssetsRequest
 import dev.juniorz.buscore.core.network.generated.model.ReviewResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SearchResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionDetailOutput
@@ -25,10 +26,13 @@ import dev.juniorz.buscore.core.network.generated.model.SubmitReviews
 import dev.juniorz.buscore.core.network.generated.model.TopicListOutput
 import dev.juniorz.buscore.core.network.generated.model.TopicOutput
 import dev.juniorz.buscore.core.network.generated.model.TranscriptOutput
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -92,6 +96,18 @@ interface SessionsApi {
     suspend fun transcript(
         @Path("id") id: String,
     ): TranscriptOutput
+
+    @PUT("api/v1/sessions/{id}/assets/order")
+    suspend fun reorderAssets(
+        @Path("id") id: String,
+        @Body body: ReorderAssetsRequest,
+    ): SessionDetailOutput
+
+    @DELETE("api/v1/sessions/{id}/assets/{assetId}")
+    suspend fun removeAsset(
+        @Path("id") id: String,
+        @Path("assetId") assetId: String,
+    ): Response<Unit>
 }
 
 /** Hybrid search and concepts (already filtered by the caller's grants on the server). */

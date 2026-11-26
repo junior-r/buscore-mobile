@@ -23,4 +23,6 @@
     <string name="bc_error_root_category">Only the owner or an admin can create top-level categories.</string>
     <string name="bc_error_too_deep">Categories can\'t be nested any deeper here.</string>
     <string name="bc_error_invalid_name">Type a name (up to 120 characters, with letters or digits).</string>
+    <string name="bc_error_timeline_conflict">The audio order changed meanwhile. The class was reloaded: try again.</string>
+    <string name="bc_error_asset_busy">That audio is still processing; remove it when it finishes.</string>
 </resources>
