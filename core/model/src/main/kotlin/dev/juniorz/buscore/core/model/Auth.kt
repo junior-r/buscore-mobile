@@ -8,6 +8,12 @@ data class UserProfile(
     val permissions: List<String>,
 ) {
     val canUpload: Boolean get() = "audio:upload" in permissions
+
+    /** May create subcategories and topics (the backend still checks the grant's scope). */
+    val canWriteContent: Boolean get() = "content:write" in permissions
+
+    /** Top-level categories: OWNER and ADMIN only (backend ROOT_CATEGORY_FORBIDDEN). */
+    val canCreateRootCategory: Boolean get() = canWriteContent && roles.any { it == "OWNER" || it == "ADMIN" }
 }
 
 sealed interface AuthState {

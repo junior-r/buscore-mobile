@@ -19,4 +19,8 @@
     <string name="bc_error_duplicate">This audio was already uploaded.</string>
     <string name="bc_error_empty_file">The file is empty.</string>
     <string name="bc_error_link_expired">The download link expired. Try again.</string>
+    <string name="bc_error_name_taken">One with that name already exists.</string>
+    <string name="bc_error_root_category">Only the owner or an admin can create top-level categories.</string>
+    <string name="bc_error_too_deep">Categories can\'t be nested any deeper here.</string>
+    <string name="bc_error_invalid_name">Type a name (up to 120 characters, with letters or digits).</string>
 </resources>
