@@ -21,11 +21,17 @@ import org.koin.dsl.module
         SearchCacheEntity::class,
         StudyCardEntity::class,
         PendingReviewEntity::class,
+        PhotoEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     // Schema changes ship with a migration: pending recordings on devices must survive updates.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [
+        AutoMigration(
+            from = 1,
+            to = 2,
+        ), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5),
+    ],
 )
 abstract class BusCoreDatabase : RoomDatabase() {
     abstract fun catalog(): CatalogDao
@@ -37,6 +43,8 @@ abstract class BusCoreDatabase : RoomDatabase() {
     abstract fun knowledge(): KnowledgeDao
 
     abstract fun study(): StudyDao
+
+    abstract fun photos(): PhotoDao
 
     /**
      * Sign-out: drop cached content of the previous user. Local recordings and their upload tasks
@@ -50,7 +58,8 @@ abstract class BusCoreDatabase : RoomDatabase() {
         knowledge().deleteAllConcepts()
         knowledge().deleteAllConceptDetails()
         knowledge().deleteAllSearches()
-        // Pending reviews stay (like pending uploads) and sync after the next sign-in.
+        // Pending reviews stay (like pending uploads) and sync after the next sign-in. Photos stay
+        // too: they are the device owner's pictures, not server content.
         study().deleteAllCards()
     }
 
@@ -66,5 +75,6 @@ val databaseModule =
         single { get<BusCoreDatabase>().sessions() }
         single { get<BusCoreDatabase>().recordings() }
         single { get<BusCoreDatabase>().knowledge() }
+        single { get<BusCoreDatabase>().photos() }
         single { get<BusCoreDatabase>().study() }
     }

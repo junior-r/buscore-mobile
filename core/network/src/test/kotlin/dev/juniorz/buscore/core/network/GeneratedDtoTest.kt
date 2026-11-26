@@ -1,6 +1,7 @@
 package dev.juniorz.buscore.core.network
 
 import dev.juniorz.buscore.core.network.generated.model.AudioJobDetailOutput
+import dev.juniorz.buscore.core.network.generated.model.PhotoAnalysisResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SearchResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionPageOutput
 import kotlinx.serialization.json.Json
@@ -112,5 +113,21 @@ class GeneratedDtoTest {
                 """.trimIndent(),
             )
         assertEquals("EXCERPTS_ONLY", a.mode.value)
+    }
+
+    @Test
+    fun `photo analysis with null designators decodes`() {
+        val dto =
+            json.decodeFromString<PhotoAnalysisResultOutput>(
+                """
+                {"analysis":{"title":"Fase VRM","summary":"Dos MOSFET.","components":[{"kind":"MOSFET","designator":null,"marking":"4C10N","notes":null}],
+                "observations":["Flux"],"possibleIssues":[{"issue":"Corto","reason":"Quemadura"}],"suggestedTags":["vrm"],"confidence":0.7},
+                "provider":"openrouter","modelId":null,"analyzedAt":"2026-11-25T21:00:00.000Z"}
+                """.trimIndent(),
+            )
+        assertNull(dto.analysis.components[0].designator)
+        assertEquals("4C10N", dto.analysis.components[0].marking)
+        assertEquals(0.7, dto.analysis.confidence)
+        assertNull(dto.modelId)
     }
 }

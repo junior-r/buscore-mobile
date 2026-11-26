@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":feature:library"))
     implementation(project(":feature:knowledge"))
     implementation(project(":feature:study"))
+    implementation(project(":feature:photos"))
     implementation(project(":feature:session"))
     implementation(project(":feature:record"))
     implementation(project(":feature:update"))

@@ -1,5 +1,6 @@
 package dev.juniorz.buscore.core.upload
 
+import dev.juniorz.buscore.core.domain.PhotoAnalysisScheduler
 import dev.juniorz.buscore.core.domain.ReviewSyncScheduler
 import dev.juniorz.buscore.core.domain.UploadScheduler
 import org.koin.android.ext.koin.androidContext
@@ -13,4 +14,6 @@ val uploadModule =
         workerOf(::UploadWorker)
         single<ReviewSyncScheduler> { WorkManagerReviewSync(androidContext()) }
         workerOf(::ReviewSyncWorker)
+        single<PhotoAnalysisScheduler> { WorkManagerPhotoAnalysis(androidContext()) }
+        workerOf(::PhotoAnalysisWorker)
     }

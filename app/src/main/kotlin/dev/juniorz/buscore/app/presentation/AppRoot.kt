@@ -54,6 +54,10 @@ import dev.juniorz.buscore.feature.knowledge.navigation.SearchDestination
 import dev.juniorz.buscore.feature.knowledge.navigation.knowledgeScreens
 import dev.juniorz.buscore.feature.library.navigation.LibraryDestination
 import dev.juniorz.buscore.feature.library.navigation.libraryScreens
+import dev.juniorz.buscore.feature.photos.navigation.CameraDestination
+import dev.juniorz.buscore.feature.photos.navigation.PhotoDestination
+import dev.juniorz.buscore.feature.photos.navigation.PhotosDestination
+import dev.juniorz.buscore.feature.photos.navigation.photosScreens
 import dev.juniorz.buscore.feature.record.navigation.RecordDestination
 import dev.juniorz.buscore.feature.record.navigation.recordScreen
 import dev.juniorz.buscore.feature.session.navigation.SessionDestination
@@ -174,6 +178,13 @@ private fun SignedInApp(viewModel: MainViewModel) {
                 sharedUri = { shared },
                 onSharedConsumed = viewModel::consumeShared,
                 onOpenSession = { nav.navigate(SessionDestination(it)) },
+                onPhotos = { nav.navigate(PhotosDestination) },
+            )
+            photosScreens(
+                onCamera = { nav.navigate(CameraDestination) },
+                onPhoto = { nav.navigate(PhotoDestination(it)) },
+                onCaptured = { id -> nav.navigate(PhotoDestination(id)) { popUpTo<CameraDestination> { inclusive = true } } },
+                onBack = { nav.popBackStack() },
             )
             homeScreen(appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         }

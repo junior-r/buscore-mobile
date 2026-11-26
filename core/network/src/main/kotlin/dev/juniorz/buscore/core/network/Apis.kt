@@ -7,6 +7,7 @@ import dev.juniorz.buscore.core.network.generated.model.CategoryListOutput
 import dev.juniorz.buscore.core.network.generated.model.ConceptDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.ConceptListOutput
 import dev.juniorz.buscore.core.network.generated.model.CurrentUserOutput
+import dev.juniorz.buscore.core.network.generated.model.PhotoAnalysisResultOutput
 import dev.juniorz.buscore.core.network.generated.model.QaResultOutput
 import dev.juniorz.buscore.core.network.generated.model.RefreshRequest
 import dev.juniorz.buscore.core.network.generated.model.ReviewResultOutput
@@ -21,9 +22,13 @@ import dev.juniorz.buscore.core.network.generated.model.StudyQueueOutput
 import dev.juniorz.buscore.core.network.generated.model.SubmitReviews
 import dev.juniorz.buscore.core.network.generated.model.TopicListOutput
 import dev.juniorz.buscore.core.network.generated.model.TranscriptOutput
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -133,4 +138,16 @@ interface ApkApi {
         @Query("channel") channel: String,
         @Query("versionCode") versionCode: Int,
     ): ApkUpdateCheckOutput
+}
+
+/** Photo analysis on request (JPEG ≤ 5 MB; the server strips metadata again). */
+interface PhotosApi {
+    @Multipart
+    @POST("api/v1/photos/analyze")
+    suspend fun analyze(
+        @Part photo: MultipartBody.Part,
+        @Part("depth") depth: RequestBody,
+        @Part("note") note: RequestBody?,
+        @Part("topicId") topicId: RequestBody?,
+    ): PhotoAnalysisResultOutput
 }

@@ -31,4 +31,5 @@
     <string name="upload_failed_forbidden">No permission to upload to this topic</string>
     <string name="upload_failed_missing">The file no longer exists</string>
     <string name="upload_failed">Failed: %1$s</string>
+    <string name="record_photos">Board photos</string>
 </resources>

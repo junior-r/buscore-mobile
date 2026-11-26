@@ -29,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -77,6 +78,7 @@ fun RecordRoute(
     sharedUri: String?,
     onSharedConsumed: () -> Unit,
     onOpenSession: (String) -> Unit,
+    onPhotos: () -> Unit = {},
     viewModel: RecordViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -110,6 +112,7 @@ fun RecordRoute(
             onSharedConsumed()
         },
         onOpenSession = onOpenSession,
+        onPhotos = onPhotos,
     )
 }
 
@@ -182,6 +185,7 @@ fun RecordScreen(
     onPick: () -> Unit,
     onImportShared: () -> Unit,
     onOpenSession: (String) -> Unit,
+    onPhotos: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     var elapsed by remember { mutableStateOf(0L) }
@@ -198,6 +202,10 @@ fun RecordScreen(
                 title = stringResource(R.string.record_title),
                 eyebrow = stringResource(R.string.record_eyebrow),
                 subtitle = stringResource(R.string.record_subtitle),
+                actions = {
+                    // Board photos live next to recordings: both are "capture" for a class.
+                    IconButton(onClick = onPhotos) { Icon(BcIcons.Camera, contentDescription = stringResource(R.string.record_photos)) }
+                },
             )
         }
         item {

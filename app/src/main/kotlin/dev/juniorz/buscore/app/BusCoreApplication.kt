@@ -18,6 +18,7 @@ import dev.juniorz.buscore.feature.auth.di.authFeatureModule
 import dev.juniorz.buscore.feature.home.di.homeModule
 import dev.juniorz.buscore.feature.knowledge.di.knowledgeFeatureModule
 import dev.juniorz.buscore.feature.library.di.libraryFeatureModule
+import dev.juniorz.buscore.feature.photos.di.photosFeatureModule
 import dev.juniorz.buscore.feature.record.di.recordFeatureModule
 import dev.juniorz.buscore.feature.session.di.sessionFeatureModule
 import dev.juniorz.buscore.feature.study.di.studyFeatureModule
@@ -53,6 +54,7 @@ class BusCoreApplication : Application() {
                 libraryFeatureModule,
                 knowledgeFeatureModule,
                 studyFeatureModule,
+                photosFeatureModule,
                 sessionFeatureModule,
                 recordFeatureModule,
                 updateFeatureModule,
