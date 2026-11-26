@@ -3,10 +3,12 @@ package dev.juniorz.buscore.feature.home.presentation
 import app.cash.turbine.test
 import dev.juniorz.buscore.core.domain.AuthRepository
 import dev.juniorz.buscore.core.domain.CheckBackendHealthUseCase
+import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.domain.SignOutUseCase
 import dev.juniorz.buscore.core.domain.SystemRepository
 import dev.juniorz.buscore.core.model.AuthState
 import dev.juniorz.buscore.core.model.SystemHealth
+import dev.juniorz.buscore.core.model.ThemeMode
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +33,17 @@ class HomeViewModelTest {
 
     private val auth = mockk<AuthRepository>(relaxed = true) { every { state } returns MutableStateFlow(AuthState.SignedOut) }
 
-    private fun viewModel(result: Result<SystemHealth>) =
+    private val settings =
+        object : SettingsRepository {
+            val stored = MutableStateFlow(ThemeMode.SYSTEM)
+            override val themeMode = stored
+
+            override suspend fun setThemeMode(mode: ThemeMode) {
+                stored.value = mode
+            }
+        }
+
+    private fun viewModel(result: Result<SystemHealth> = Result.success(SystemHealth(true, "0.1.0"))) =
         HomeViewModel(
             CheckBackendHealthUseCase(
                 object : SystemRepository {
@@ -40,6 +52,7 @@ class HomeViewModelTest {
             ),
             SignOutUseCase(auth),
             auth,
+            settings,
         )
 
     @Test
@@ -56,5 +69,17 @@ class HomeViewModelTest {
             viewModel(Result.failure(RuntimeException())).state.test {
                 assertEquals(HomeUiState.Offline, awaitItem())
             }
+        }
+
+    @Test
+    fun `choosing a theme stores it and exposes it`() =
+        runTest {
+            val vm = viewModel()
+            vm.themeMode.test {
+                assertEquals(ThemeMode.SYSTEM, awaitItem())
+                vm.onIntent(HomeIntent.SetTheme(ThemeMode.DARK))
+                assertEquals(ThemeMode.DARK, awaitItem())
+            }
+            assertEquals(ThemeMode.DARK, settings.stored.value)
         }
 }

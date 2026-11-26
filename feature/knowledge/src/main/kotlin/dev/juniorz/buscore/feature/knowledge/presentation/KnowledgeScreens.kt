@@ -1,25 +1,27 @@
 package dev.juniorz.buscore.feature.knowledge.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -28,10 +30,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.juniorz.buscore.core.designsystem.BcCard
+import dev.juniorz.buscore.core.designsystem.BcIcons
+import dev.juniorz.buscore.core.designsystem.BcListRow
+import dev.juniorz.buscore.core.designsystem.BcRefreshBox
+import dev.juniorz.buscore.core.designsystem.BusCore
+import dev.juniorz.buscore.core.designsystem.EmptyState
+import dev.juniorz.buscore.core.designsystem.MonoStyle
+import dev.juniorz.buscore.core.designsystem.Notice
+import dev.juniorz.buscore.core.designsystem.ScreenHeader
+import dev.juniorz.buscore.core.designsystem.SectionHeader
+import dev.juniorz.buscore.core.designsystem.StatusPill
+import dev.juniorz.buscore.core.designsystem.Tone
 import dev.juniorz.buscore.core.model.ConceptSummary
 import dev.juniorz.buscore.core.model.SearchHit
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
+
+private val Gutter = Modifier.padding(horizontal = 16.dp)
 
 @Composable
 fun SearchRoute(
@@ -42,69 +58,123 @@ fun SearchRoute(
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("Buscar", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            TextButton(onClick = onAsk) { Text("Preguntar") }
-            TextButton(onClick = onConcepts) { Text("Conceptos") }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { ScreenHeader(title = "Buscar", eyebrow = "Conocimiento") }
+        item {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = { viewModel.onIntent(SearchIntent.Edit(it)) },
+                placeholder = { Text("IRF3205, fase del VRM…", maxLines = 1) },
+                leadingIcon = { Icon(BcIcons.Search, contentDescription = null) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { viewModel.onIntent(SearchIntent.Submit) }),
+                modifier = Gutter.fillMaxWidth(),
+            )
         }
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = { viewModel.onIntent(SearchIntent.Edit(it)) },
-            label = { Text("Término, pieza o pregunta") },
-            placeholder = { Text("IRF3205, fase del VRM, ¿qué habilita VCORE?") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { viewModel.onIntent(SearchIntent.Submit) }),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-        if (state.searching) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
-        state.error?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
-        val result = state.result ?: return@Column
-        if (result.fromCache) Notice("Sin conexión: resultados guardados de esta búsqueda.")
-        if ("semantic" in result.degraded) Notice("Búsqueda por significado no disponible: solo palabras y términos.")
-        LazyColumn {
-            if (result.concepts.isNotEmpty()) {
-                item { SectionTitle("Conceptos") }
-                items(result.concepts, key = { "c-${it.id}" }) { c -> ConceptRow(c, onConcept) }
-                item { HorizontalDivider() }
+        item {
+            Row(Gutter, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShortcutChip("Preguntar", BcIcons.Ask, onAsk)
+                ShortcutChip("Conceptos", BcIcons.Lightbulb, onConcepts)
             }
-            item { SectionTitle(if (result.hits.isEmpty()) "Sin resultados para «${result.query}»." else "En clase") }
-            items(result.hits, key = { "${it.sessionId}-${it.startMs}-${it.snippet.hashCode()}" }) { hit -> HitRow(hit, onSession) }
+        }
+        if (state.searching) item { LinearProgressIndicator(Gutter.fillMaxWidth()) }
+        state.error?.let { item { Notice(it, Gutter, Tone.Danger) } }
+        val result = state.result
+        if (result == null) {
+            if (!state.searching) {
+                item {
+                    EmptyState(
+                        BcIcons.Search,
+                        "Busca en tus clases",
+                        body = "Un número de parte, un concepto o una pregunta: te llevo al segundo exacto donde se explicó.",
+                    )
+                }
+            }
+            return@LazyColumn
+        }
+        if (result.fromCache) item { Notice("Sin conexión: resultados guardados de esta búsqueda.", Gutter, Tone.Warn) }
+        if ("semantic" in
+            result.degraded
+        ) {
+            item { Notice("Búsqueda por significado no disponible: solo palabras y términos.", Gutter, Tone.Warn) }
+        }
+        if (result.concepts.isNotEmpty()) {
+            item { SectionHeader("Conceptos") }
+            items(result.concepts, key = { "c-${it.id}" }) { c -> ConceptRow(c, onConcept, Modifier.animateItem()) }
+        }
+        if (result.hits.isEmpty()) {
+            item {
+                EmptyState(
+                    BcIcons.Search,
+                    "Sin resultados para «${result.query}»",
+                    body = "Prueba con otra palabra o un número de parte.",
+                )
+            }
+        } else {
+            item { SectionHeader("En clase") }
+            items(result.hits, key = {
+                "${it.sessionId}-${it.startMs}-${it.snippet.hashCode()}"
+            }) { hit -> HitRow(hit, onSession, Modifier.animateItem()) }
         }
     }
+}
+
+@Composable
+private fun ShortcutChip(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = MaterialTheme.colorScheme.primary),
+    )
 }
 
 @Composable
 private fun HitRow(
     hit: SearchHit,
     onSession: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ListItem(
-        overlineContent = { Text("${hit.topicName} · ${hit.sessionTitle}${hit.startMs?.let { " · ${formatClock(it)}" } ?: ""}") },
-        headlineContent = { Text(highlighted(hit)) },
-        supportingContent = {
-            Text(
-                hit.matchedBy.joinToString(" · ") { MATCH_LABELS[it] ?: it },
-                style = MaterialTheme.typography.labelSmall,
-            )
-        },
-        modifier = Modifier.clickable { onSession(hit.sessionId) },
-    )
+    BcCard(modifier.then(Gutter).fillMaxWidth(), onClick = { onSession(hit.sessionId) }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(BcIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                Text(hit.startMs?.let { formatClock(it) } ?: "—", style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    "${hit.topicName} · ${hit.sessionTitle}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                Text(highlighted(hit), style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    hit.matchedBy.forEach { StatusPill(MATCH_LABELS[it] ?: it, MATCH_TONES[it] ?: Tone.Neutral) }
+                }
+            }
+        }
+    }
 }
 
 private val MATCH_LABELS = mapOf("semantic" to "Significado", "keyword" to "Palabras", "term" to "Término exacto", "title" to "Título")
+private val MATCH_TONES = mapOf("semantic" to Tone.Info, "keyword" to Tone.Neutral, "term" to Tone.Accent, "title" to Tone.Success)
 
 @Composable
 private fun highlighted(hit: SearchHit): AnnotatedString {
-    val color = MaterialTheme.colorScheme.primary
+    val mark = BusCore.status.mark
     return buildAnnotatedString {
         append(hit.snippet)
         hit.highlights.forEach { r ->
-            if (r.last <
-                hit.snippet.length
-            ) {
-                addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = color), r.first, r.last + 1)
+            if (r.last < hit.snippet.length) {
+                addStyle(SpanStyle(fontWeight = FontWeight.SemiBold, background = mark), r.first, r.last + 1)
             }
         }
     }
@@ -116,26 +186,30 @@ fun ConceptsRoute(
     viewModel: ConceptsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("Conceptos", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            TextButton(onClick = viewModel::refresh) { Text("Actualizar") }
-        }
-        OutlinedTextField(
-            value = state.filter,
-            onValueChange = viewModel::onFilter,
-            label = { Text("Filtrar") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-        if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
-        if (state.offline) Notice("Sin conexión: mostrando lo guardado.")
-        if (state.concepts.isEmpty() &&
-            !state.refreshing
+    BcRefreshBox(refreshing = state.refreshing, onRefresh = viewModel::refresh, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Aún no hay conceptos: aparecen cuando una clase termina de analizarse.", Modifier.padding(16.dp))
+            item { ScreenHeader(title = "Conceptos", eyebrow = "Conocimiento") }
+            item {
+                OutlinedTextField(
+                    value = state.filter,
+                    onValueChange = viewModel::onFilter,
+                    placeholder = { Text("Filtrar: MOSFET, fase, PP3V3_S5…") },
+                    leadingIcon = { Icon(BcIcons.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    modifier = Gutter.fillMaxWidth(),
+                )
+            }
+            if (state.offline) item { Notice("Sin conexión: mostrando lo guardado.", Gutter, Tone.Warn) }
+            if (state.concepts.isEmpty() && !state.refreshing) {
+                item { EmptyState(BcIcons.Lightbulb, "Aún no hay conceptos", body = "Aparecen cuando una clase termina de analizarse.") }
+            }
+            items(state.concepts, key = { it.id }) { c -> ConceptRow(c, onConcept, Modifier.animateItem()) }
         }
-        LazyColumn { items(state.concepts, key = { it.id }) { c -> ConceptRow(c, onConcept) } }
     }
 }
 
@@ -143,12 +217,16 @@ fun ConceptsRoute(
 private fun ConceptRow(
     c: ConceptSummary,
     onConcept: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ListItem(
-        headlineContent = { Text(c.name) },
-        overlineContent = { Text(kindLabel(c.kind)) },
-        supportingContent = { Text(c.definition, maxLines = 2) },
-        modifier = Modifier.clickable { onConcept(c.id) },
+    BcListRow(
+        title = c.name,
+        onClick = { onConcept(c.id) },
+        modifier = modifier.then(Gutter),
+        icon = BcIcons.Lightbulb,
+        tone = Tone.Warn,
+        subtitle = c.definition,
+        trailing = { StatusPill(kindLabel(c.kind), Tone.Neutral, modifier = Modifier.padding(top = 6.dp)) },
     )
 }
 
@@ -163,69 +241,92 @@ fun ConceptDetailRoute(
     val concept = state.concept
     Column(Modifier.fillMaxSize()) {
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (state.offline) Notice("Sin conexión: mostrando lo guardado.")
+        if (state.offline) Notice("Sin conexión: mostrando lo guardado.", Gutter.padding(top = 8.dp), Tone.Warn)
         if (concept == null) {
-            Text(
-                if (state.gone) {
-                    "Este concepto ya no existe o no tienes acceso."
-                } else if (state.loading) {
-                    "Cargando…"
-                } else {
-                    "No disponible sin conexión."
+            EmptyState(
+                BcIcons.Lightbulb,
+                when {
+                    state.gone -> "Este concepto ya no existe o no tienes acceso."
+                    state.loading -> "Cargando…"
+                    else -> "No disponible sin conexión."
                 },
-                Modifier.padding(16.dp),
             )
             return@Column
         }
-        LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Text(kindLabel(concept.summary.kind), style = MaterialTheme.typography.labelMedium)
-                Text(concept.summary.name, style = MaterialTheme.typography.headlineSmall)
-                if (!concept.summary.verified) Text("Sin verificar", color = MaterialTheme.colorScheme.error)
-                Text(concept.summary.definition, Modifier.padding(vertical = 8.dp))
-                val also = (concept.aliases + concept.partNumbers).distinct().filter { it != concept.summary.name }
-                if (also.isNotEmpty()) Text("También: ${also.joinToString(" · ")}", style = MaterialTheme.typography.bodySmall)
+                ScreenHeader(title = concept.summary.name, eyebrow = kindLabel(concept.summary.kind))
+                Column(Gutter, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!concept.summary.verified) StatusPill("Sin verificar", Tone.Warn)
+                    Text(
+                        concept.summary.definition,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val also = (concept.aliases + concept.partNumbers).distinct().filter { it != concept.summary.name }
+                    if (also.isNotEmpty()) {
+                        Text("También: ${also.joinToString(" · ")}", style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-            if (concept.mentions.isNotEmpty()) item { SectionTitle("En clase") }
+            if (concept.mentions.isNotEmpty()) item { SectionHeader("En clase") }
             items(concept.mentions, key = { "m-${it.sessionId}-${it.startMs}-${it.quote.hashCode()}" }) { m ->
-                ListItem(
-                    overlineContent = { Text("${m.sessionTitle} · ${formatClock(m.startMs)}") },
-                    headlineContent = { Text("«${m.quote}»") },
-                    supportingContent = {
-                        Text(
-                            if (m.grounded) "Cita verificada" else "Cita sin verificar",
-                            style = MaterialTheme.typography.labelSmall,
+                BcCard(Gutter.fillMaxWidth(), onClick = { onSession(m.sessionId) }) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(
+                            BcIcons.Quote,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
                         )
-                    },
-                    modifier = Modifier.clickable { onSession(m.sessionId) },
-                )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("«${m.quote}»", style = MaterialTheme.typography.bodyMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(formatClock(m.startMs), style = MonoStyle, color = MaterialTheme.colorScheme.primary)
+                                Text(
+                                    m.sessionTitle,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            StatusPill(
+                                if (m.grounded) "Cita verificada" else "Cita sin verificar",
+                                if (m.grounded) Tone.Success else Tone.Warn,
+                            )
+                        }
+                    }
+                }
             }
-            if (concept.relations.isNotEmpty()) item { SectionTitle("Relaciones") }
+            if (concept.relations.isNotEmpty()) item { SectionHeader("Relaciones") }
             items(concept.relations, key = { "r-${it.type}-${it.outgoing}-${it.otherId}" }) { r ->
-                ListItem(
-                    overlineContent = { Text(relationLabel(r.type, r.outgoing)) },
-                    headlineContent = { Text(r.otherName, color = MaterialTheme.colorScheme.primary) },
-                    modifier = Modifier.clickable { onConcept(r.otherId) },
+                BcListRow(
+                    title = r.otherName,
+                    onClick = { onConcept(r.otherId) },
+                    modifier = Gutter,
+                    icon = BcIcons.Lightbulb,
+                    tone = Tone.Accent,
+                    subtitle = relationLabel(r.type, r.outgoing),
                 )
             }
-            if (concept.measurements.isNotEmpty()) item { SectionTitle("Valores mencionados") }
+            if (concept.measurements.isNotEmpty()) item { SectionHeader("Valores mencionados") }
             items(concept.measurements, key = { "v-${it.sessionId}-${it.startMs}-${it.value}" }) { v ->
-                ListItem(
-                    headlineContent = { Text("${v.subject}: ${v.value} ${v.unit}${v.condition?.let { " ($it)" } ?: ""}") },
-                    supportingContent = { Text(formatClock(v.startMs)) },
-                    modifier = Modifier.clickable { onSession(v.sessionId) },
-                )
+                BcCard(Gutter.fillMaxWidth(), onClick = { onSession(v.sessionId) }) {
+                    Text(v.subject, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("${v.value} ${v.unit}", style = MaterialTheme.typography.titleMedium.copy(fontFamily = MonoStyle.fontFamily))
+                        v.condition?.let {
+                            Text(
+                                "($it)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(formatClock(v.startMs), style = MonoStyle, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
             }
         }
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
-}
-
-@Composable
-private fun Notice(text: String) {
-    Text(text, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.secondary)
 }

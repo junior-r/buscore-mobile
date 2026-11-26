@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.juniorz.buscore.core.designsystem.BcCard
+import dev.juniorz.buscore.core.designsystem.BrandMark
+import dev.juniorz.buscore.core.designsystem.StatusPill
+import dev.juniorz.buscore.core.designsystem.Tone
 import org.koin.androidx.compose.koinViewModel
 
 internal fun failureMessage(code: String) =
@@ -48,18 +52,20 @@ fun UpdateGate(
     }
     if (state.blocking) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+            BrandMark(size = 56.dp)
             Text("Actualización necesaria", style = MaterialTheme.typography.headlineSmall)
             Text("Esta versión ya no es compatible. Instala BusCore ${state.update?.versionName} para seguir.")
             UpdateActions(state, viewModel::onIntent, openSettings)
         }
         return
     }
-    Column(Modifier.fillMaxSize()) {
+    // Owns the status-bar inset, so the update banner and the app below share it once.
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         val available = state as? UpdateUiState.Available
         if (state.update != null && available?.dismissed != true) {
-            Card(Modifier.fillMaxWidth().padding(8.dp)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Nueva versión ${state.update?.versionName}", style = MaterialTheme.typography.titleSmall)
+            BcCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), highlighted = true) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatusPill("Nueva versión ${state.update?.versionName}", Tone.Accent)
                     state.update?.releaseNotes?.takeIf { it.isNotBlank() }?.let {
                         Text(
                             it,

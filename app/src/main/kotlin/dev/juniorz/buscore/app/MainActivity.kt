@@ -1,16 +1,26 @@
 package dev.juniorz.buscore.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.juniorz.buscore.app.presentation.AppRoot
 import dev.juniorz.buscore.app.presentation.MainViewModel
 import dev.juniorz.buscore.core.designsystem.BusCoreTheme
+import dev.juniorz.buscore.core.model.ThemeMode
 import org.koin.androidx.viewmodel.ext.android.viewModel
+
+// androidx.activity defaults for the three-button navigation bar scrim.
+private val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModel()
@@ -19,7 +29,25 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         viewModel.onShared(sharedUri(intent))
-        setContent { BusCoreTheme { AppRoot(viewModel) } }
+        setContent {
+            // Wait for the stored choice (a few ms) so the first frame is never the wrong theme.
+            val mode = viewModel.themeMode.collectAsStateWithLifecycle().value ?: return@setContent
+            val dark =
+                when (mode) {
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
+            // Status and navigation bar icons follow the app theme, not only the system's.
+            DisposableEffect(dark) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                    navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { dark },
+                )
+                onDispose {}
+            }
+            BusCoreTheme(darkTheme = dark) { AppRoot(viewModel) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

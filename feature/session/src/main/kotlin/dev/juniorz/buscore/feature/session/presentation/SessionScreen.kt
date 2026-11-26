@@ -1,21 +1,31 @@
 package dev.juniorz.buscore.feature.session.presentation
 
 import androidx.annotation.OptIn
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,7 +35,10 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +47,13 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import dev.juniorz.buscore.core.designsystem.BcCard
+import dev.juniorz.buscore.core.designsystem.BcIcons
+import dev.juniorz.buscore.core.designsystem.MonoStyle
+import dev.juniorz.buscore.core.designsystem.Notice
+import dev.juniorz.buscore.core.designsystem.ScreenHeader
+import dev.juniorz.buscore.core.designsystem.SectionHeader
+import dev.juniorz.buscore.core.designsystem.Tone
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -84,57 +104,128 @@ fun SessionScreen(state: SessionUiState) {
 
     val active = activeSegment(state.segments, positionMs)
     val listState = rememberLazyListState()
-    LaunchedEffect(active) { if (active >= 0) listState.animateScrollToItem(active) }
-
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        val session = state.session
-        Text(session?.topicName ?: "", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 12.dp))
-        Text(session?.title ?: "Cargando…", style = MaterialTheme.typography.headlineSmall)
-        if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (state.audioUrl != null) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Button(
-                    onClick = { if (player.isPlaying) player.pause() else player.play() },
-                ) { Text(if (playing) "Pausa" else "Reproducir") }
-                Text("  ${formatClock(positionMs)} / ${formatClock(durationMs)}")
+    LaunchedEffect(active) { if (active >= 0) listState.animateScrollToItem((active - 1).coerceAtLeast(0)) }
+    val session = state.session
+    // The player stays pinned above the transcript, so auto-follow never scrolls it away.
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(title = session?.title ?: "Cargando…", eyebrow = session?.topicName)
+        if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (state.audioUrl != null) {
+                PlayerCard(
+                    playing = playing,
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    onToggle = { if (player.isPlaying) player.pause() else player.play() },
+                    onSkip = { delta -> player.seekTo((player.currentPosition + delta).coerceIn(0L, durationMs.coerceAtLeast(0L))) },
+                    onSeek = { fraction -> if (durationMs > 0) player.seekTo((fraction * durationMs).toLong()) },
+                )
+            } else if (session != null) {
+                Notice("El audio todavía se está procesando.", tone = Tone.Info)
             }
-            Slider(
-                value = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f,
-                onValueChange = { if (durationMs > 0) player.seekTo((it * durationMs).toLong()) },
-            )
-        } else if (session != null) {
-            Text("El audio todavía se está procesando.", modifier = Modifier.padding(vertical = 8.dp))
-        }
-        if (session != null && !session.transcriptReady) {
-            Text(
-                if (session.jobState ==
-                    "WAITING_TRANSCRIPTION_API"
-                ) {
-                    "Esperando al servicio de transcripción. Se reanudará automáticamente."
+            if (session != null && !session.transcriptReady) {
+                if (session.jobState == "WAITING_TRANSCRIPTION_API") {
+                    Notice("Esperando al servicio de transcripción. Se reanudará automáticamente.", tone = Tone.Warn)
                 } else {
-                    "La transcripción aparecerá aquí cuando esté lista."
-                },
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
+                    Notice("La transcripción aparecerá aquí cuando esté lista.", tone = Tone.Info)
+                }
+            }
         }
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+        if (state.segments.isNotEmpty()) SectionHeader("Transcripción")
+        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             itemsIndexed(state.segments, key = { _, s -> s.idx }) { i, seg ->
+                val current = i == active
+                val bg by animateColorAsState(
+                    if (current) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    tween(200),
+                    label = "segment",
+                )
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .then(if (i == active) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+                        .padding(horizontal = 8.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(bg)
                         .clickable {
                             player.seekTo(seg.startMs)
                             player.play()
-                        }.padding(vertical = 6.dp, horizontal = 4.dp),
+                        }.padding(vertical = 10.dp, horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(formatClock(seg.startMs), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(56.dp))
-                    Column {
-                        seg.speaker?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
-                        Text(seg.text, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        formatClock(seg.startMs),
+                        style = MonoStyle,
+                        color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.width(52.dp).padding(top = 2.dp),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        seg.speaker?.let {
+                            Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(seg.text, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun PlayerCard(
+    playing: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    onToggle: () -> Unit,
+    onSkip: (Long) -> Unit,
+    onSeek: (Float) -> Unit,
+) {
+    BcCard(Modifier.fillMaxWidth()) {
+        Slider(
+            value = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f,
+            onValueChange = onSeek,
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ),
+        )
+        Row(Modifier.fillMaxWidth()) {
+            Text(
+                formatClock(positionMs),
+                style = MonoStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Text(formatClock(durationMs), style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { onSkip(-SKIP_MS) }, modifier = Modifier.size(52.dp)) {
+                Icon(BcIcons.Back10, contentDescription = "Atrás 10 segundos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            FilledIconButton(
+                onClick = onToggle,
+                modifier = Modifier.size(68.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary),
+            ) {
+                Crossfade(playing, label = "play") { isPlaying ->
+                    Icon(
+                        if (isPlaying) BcIcons.Pause else BcIcons.Play,
+                        contentDescription = if (isPlaying) "Pausar" else "Reproducir",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
+            IconButton(onClick = { onSkip(SKIP_MS) }, modifier = Modifier.size(52.dp)) {
+                Icon(BcIcons.Forward10, contentDescription = "Adelante 10 segundos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private const val SKIP_MS = 10_000L
