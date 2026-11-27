@@ -5,12 +5,17 @@ import androidx.lifecycle.viewModelScope
 import dev.juniorz.buscore.core.designsystem.UiText
 import dev.juniorz.buscore.core.designsystem.UserMessages
 import dev.juniorz.buscore.core.designsystem.errorText
+import dev.juniorz.buscore.core.domain.AuthRepository
+import dev.juniorz.buscore.core.domain.CreateCategoryUseCase
+import dev.juniorz.buscore.core.domain.CreateTopicUseCase
 import dev.juniorz.buscore.core.domain.ImportAudioUseCase
 import dev.juniorz.buscore.core.domain.LibraryRepository
 import dev.juniorz.buscore.core.domain.RecorderController
 import dev.juniorz.buscore.core.domain.RecordingRepository
 import dev.juniorz.buscore.core.domain.StartRecordingUseCase
 import dev.juniorz.buscore.core.model.AppException
+import dev.juniorz.buscore.core.model.AuthState
+import dev.juniorz.buscore.core.model.Category
 import dev.juniorz.buscore.core.model.RecorderState
 import dev.juniorz.buscore.core.model.Recording
 import dev.juniorz.buscore.core.model.Topic
@@ -32,7 +37,21 @@ data class RecordUiState(
     val title: String = "",
     val recorder: RecorderState = RecorderState.Idle,
     val recordings: List<Recording> = emptyList(),
+    val categories: List<Category> = emptyList(),
+    val canCreateRoot: Boolean = false,
+    val canWrite: Boolean = false,
+    val sheet: RecordSheet? = null,
+    val saving: Boolean = false,
 )
+
+/** Create a topic (in a chosen category) or, with no category yet, the first category. */
+sealed interface RecordSheet {
+    data object NewCategory : RecordSheet
+
+    data class NewTopic(
+        val categoryId: String?,
+    ) : RecordSheet
+}
 
 sealed interface RecordIntent {
     data class SelectTopic(
@@ -43,7 +62,23 @@ sealed interface RecordIntent {
         val value: String,
     ) : RecordIntent
 
-    data object Start : RecordIntent
+    data class Start(
+        val defaultTitle: String,
+    ) : RecordIntent
+
+    data class OpenSheet(
+        val sheet: RecordSheet,
+    ) : RecordIntent
+
+    data class PickSheetCategory(
+        val categoryId: String,
+    ) : RecordIntent
+
+    data object CloseSheet : RecordIntent
+
+    data class CreateInSheet(
+        val name: String,
+    ) : RecordIntent
 
     data object Stop : RecordIntent
 
@@ -68,8 +103,17 @@ class RecordViewModel(
     private val recordings: RecordingRepository,
     library: LibraryRepository,
     private val messages: UserMessages,
+    auth: AuthRepository,
+    private val createCategory: CreateCategoryUseCase,
+    private val createTopic: CreateTopicUseCase,
 ) : ViewModel() {
     private val form = MutableStateFlow(Pair<String?, String>(null, "")) // topicId, title
+    private val sheet = MutableStateFlow<Pair<RecordSheet?, Boolean>>(null to false) // sheet, saving
+
+    private val catalog =
+        combine(library.categories(), auth.state, sheet) { cats, authState, sh ->
+            Triple(cats, (authState as? AuthState.SignedIn)?.user, sh)
+        }
 
     private val serverPoll =
         flow {
@@ -81,8 +125,24 @@ class RecordViewModel(
         }.onStart { emit(Unit) }
 
     val state: StateFlow<RecordUiState> =
-        combine(library.allTopics(), form, recorder.state, recordings.recordings(), serverPoll) { topics, f, rec, list, _ ->
-            RecordUiState(topics, f.first ?: topics.firstOrNull()?.id, f.second, rec, list)
+        combine(
+            combine(library.allTopics(), form, recorder.state, ::Triple),
+            recordings.recordings(),
+            catalog,
+            serverPoll,
+        ) { (topics, f, rec), list, (cats, user, sh), _ ->
+            RecordUiState(
+                topics = topics,
+                topicId = f.first ?: topics.firstOrNull()?.id,
+                title = f.second,
+                recorder = rec,
+                recordings = list,
+                categories = cats,
+                canCreateRoot = user?.canCreateRootCategory == true,
+                canWrite = user?.canWriteContent == true,
+                sheet = sh.first,
+                saving = sh.second,
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecordUiState())
 
     fun onIntent(intent: RecordIntent) {
@@ -91,7 +151,11 @@ class RecordViewModel(
         when (intent) {
             is RecordIntent.SelectTopic -> form.value = form.value.copy(first = intent.topicId)
             is RecordIntent.TitleChanged -> form.value = form.value.copy(second = intent.value)
-            RecordIntent.Start -> startRecording(title, topicId).onFailure { show(it) }
+            is RecordIntent.Start -> startRecording(title, topicId, intent.defaultTitle).onFailure { show(it) }
+            is RecordIntent.OpenSheet -> sheet.value = intent.sheet to false
+            is RecordIntent.PickSheetCategory -> sheet.value = RecordSheet.NewTopic(intent.categoryId) to false
+            RecordIntent.CloseSheet -> sheet.value = null to false
+            is RecordIntent.CreateInSheet -> createInSheet(intent.name)
             RecordIntent.Stop -> recorder.stop()
             is RecordIntent.Import ->
                 viewModelScope.launch {
@@ -103,6 +167,39 @@ class RecordViewModel(
                 }
             is RecordIntent.Retry -> viewModelScope.launch { recordings.resetForRetry(intent.clientUploadId) }
         }
+    }
+
+    private fun createInSheet(name: String) {
+        val target = sheet.value.first ?: return
+        if (sheet.value.second) return
+        sheet.value = target to true
+        viewModelScope.launch {
+            when (target) {
+                RecordSheet.NewCategory ->
+                    createCategory(name, null)
+                        .onSuccess { category ->
+                            messages.success(UiText.Res(R.string.record_category_created, listOf(category.name)))
+                            sheet.value = RecordSheet.NewTopic(category.id) to false
+                        }.onFailure { failSheet(target, it) }
+                is RecordSheet.NewTopic -> {
+                    val categoryId = target.categoryId ?: return@launch failSheet(target, AppException("CATEGORY_REQUIRED"))
+                    createTopic(categoryId, name)
+                        .onSuccess { topic ->
+                            messages.success(UiText.Res(R.string.record_topic_created, listOf(topic.name)))
+                            form.value = form.value.copy(first = topic.id)
+                            sheet.value = null to false
+                        }.onFailure { failSheet(target, it) }
+                }
+            }
+        }
+    }
+
+    private fun failSheet(
+        target: RecordSheet,
+        error: Throwable,
+    ) {
+        sheet.value = target to false
+        messages.error(recordErrorText((error as? AppException)?.code))
     }
 
     private fun show(error: Throwable) {
@@ -117,6 +214,7 @@ class RecordViewModel(
 internal fun recordErrorText(code: String?): UiText =
     when (code) {
         "TOPIC_REQUIRED" -> UiText.Res(R.string.record_error_topic_required)
+        "CATEGORY_REQUIRED" -> UiText.Res(R.string.record_error_category_required)
         else -> errorText(code)
     }
 

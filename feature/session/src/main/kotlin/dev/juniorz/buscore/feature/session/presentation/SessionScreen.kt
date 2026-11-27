@@ -3,6 +3,7 @@ package dev.juniorz.buscore.feature.session.presentation
 import androidx.annotation.OptIn
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,20 +29,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -55,6 +62,7 @@ import dev.juniorz.buscore.core.designsystem.Notice
 import dev.juniorz.buscore.core.designsystem.ScreenHeader
 import dev.juniorz.buscore.core.designsystem.SectionHeader
 import dev.juniorz.buscore.core.designsystem.Tone
+import dev.juniorz.buscore.core.model.SessionPart
 import dev.juniorz.buscore.feature.session.R
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
@@ -75,12 +83,15 @@ fun SessionRoute(
     viewModel: SessionViewModel = koinViewModel(key = "session-$sessionId") { parametersOf(sessionId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    SessionScreen(state)
+    SessionScreen(state, viewModel::onIntent)
 }
 
 @OptIn(UnstableApi::class)
 @Composable
-fun SessionScreen(state: SessionUiState) {
+fun SessionScreen(
+    state: SessionUiState,
+    onIntent: (SessionIntent) -> Unit = {},
+) {
     val context = LocalContext.current
     val dataSource = koinInject<DataSource.Factory>()
     val player = remember { ExoPlayer.Builder(context).setMediaSourceFactory(ProgressiveMediaSource.Factory(dataSource)).build() }
@@ -132,6 +143,18 @@ fun SessionScreen(state: SessionUiState) {
                     Notice(stringResource(R.string.session_transcript_soon), tone = Tone.Info)
                 }
             }
+        }
+        if (state.parts.size > 1) {
+            PartsCard(
+                parts = state.parts,
+                busy = state.partsBusy,
+                onIntent = onIntent,
+                onSeek = { ms ->
+                    player.seekTo(ms)
+                    player.play()
+                },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
         }
         if (state.segments.isNotEmpty()) SectionHeader(stringResource(R.string.session_transcript))
         LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -239,3 +262,111 @@ private fun PlayerCard(
 }
 
 private const val SKIP_MS = 10_000L
+
+/** Parts of a multi-audio class: collapsed by default so the transcript keeps the space. */
+@Composable
+private fun PartsCard(
+    parts: List<SessionPart>,
+    busy: Boolean,
+    onIntent: (SessionIntent) -> Unit,
+    onSeek: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf<SessionPart?>(null) }
+    BcCard(modifier.fillMaxWidth().animateContentSize()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .clickable { expanded = !expanded }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(BcIcons.AudioLines, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Text(
+                stringResource(R.string.session_parts) + " · " + parts.size,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f).padding(start = 10.dp),
+            )
+            Icon(
+                BcIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp).rotate(if (expanded) 90f else 0f),
+            )
+        }
+        if (expanded) {
+            Text(
+                stringResource(R.string.session_part_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+            parts.forEachIndexed { i, part ->
+                key(part.id) {
+                    Row(Modifier.fillMaxWidth().animateContentSize(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(
+                            Modifier
+                                .weight(
+                                    1f,
+                                ).clip(MaterialTheme.shapes.small)
+                                .clickable { onSeek(part.offsetMs) }
+                                .padding(vertical = 8.dp),
+                        ) {
+                            Text(
+                                "${i + 1}. ${part.fileName}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            val processing = part.jobState != null && part.jobState != "COMPLETED"
+                            Text(
+                                formatClock(part.offsetMs) +
+                                    (part.durationSec?.let { " · " + formatClock((it * 1000).toLong()) } ?: "") +
+                                    (if (processing) " · " + stringResource(R.string.session_part_processing) else ""),
+                                style = MonoStyle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = { onIntent(SessionIntent.Move(i, i - 1)) }, enabled = !busy && i > 0) {
+                            Icon(
+                                BcIcons.ArrowUp,
+                                contentDescription = stringResource(R.string.session_part_up),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        IconButton(onClick = { onIntent(SessionIntent.Move(i, i + 1)) }, enabled = !busy && i < parts.lastIndex) {
+                            Icon(
+                                BcIcons.ArrowDown,
+                                contentDescription = stringResource(R.string.session_part_down),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        IconButton(onClick = { confirm = part }, enabled = !busy) {
+                            Icon(
+                                BcIcons.Trash,
+                                contentDescription = stringResource(R.string.session_part_remove),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    confirm?.let { part ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(R.string.session_part_remove_title)) },
+            text = { Text(stringResource(R.string.session_part_remove_body, part.fileName)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onIntent(SessionIntent.Remove(part.id))
+                    confirm = null
+                }) { Text(stringResource(R.string.session_part_remove_confirm), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.session_part_cancel)) } },
+        )
+    }
+}

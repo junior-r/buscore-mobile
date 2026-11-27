@@ -2,6 +2,8 @@ package dev.juniorz.buscore.core.domain
 
 import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.AppUpdate
+import dev.juniorz.buscore.core.model.Category
+import dev.juniorz.buscore.core.model.Topic
 
 class SignInUseCase(
     private val auth: AuthRepository,
@@ -19,12 +21,14 @@ class SignInUseCase(
 class StartRecordingUseCase(
     private val recorder: RecorderController,
 ) {
+    /** [defaultTitle] (localized by the UI) names a recording whose title was left blank. */
     operator fun invoke(
         title: String,
         topicId: String?,
+        defaultTitle: String,
     ): Result<Unit> {
         if (topicId == null) return Result.failure(AppException("TOPIC_REQUIRED"))
-        recorder.start(title.ifBlank { "Clase" }, topicId)
+        recorder.start(title.ifBlank { defaultTitle }, topicId)
         return Result.success(Unit)
     }
 }
@@ -58,4 +62,33 @@ class SignOutUseCase(
     private val auth: AuthRepository,
 ) {
     suspend operator fun invoke() = auth.signOut()
+}
+
+/** Category and topic names: 1–120 characters after trimming (same as the backend). */
+private const val MAX_CATALOG_NAME = 120
+
+private fun catalogName(raw: String): String? = raw.trim().takeIf { it.isNotEmpty() && it.length <= MAX_CATALOG_NAME }
+
+class CreateCategoryUseCase(
+    private val library: LibraryRepository,
+) {
+    suspend operator fun invoke(
+        name: String,
+        parentId: String?,
+    ): Result<Category> {
+        val clean = catalogName(name) ?: return Result.failure(AppException("INVALID_NAME"))
+        return library.createCategory(clean, parentId)
+    }
+}
+
+class CreateTopicUseCase(
+    private val library: LibraryRepository,
+) {
+    suspend operator fun invoke(
+        categoryId: String,
+        name: String,
+    ): Result<Topic> {
+        val clean = catalogName(name) ?: return Result.failure(AppException("INVALID_NAME"))
+        return library.createTopic(categoryId, clean)
+    }
 }

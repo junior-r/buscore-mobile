@@ -16,9 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.juniorz.buscore.core.designsystem.BcCard
 import dev.juniorz.buscore.core.designsystem.BcIcons
 import dev.juniorz.buscore.core.designsystem.BcListRow
+import dev.juniorz.buscore.core.designsystem.BcNameSheet
 import dev.juniorz.buscore.core.designsystem.BcRefreshBox
 import dev.juniorz.buscore.core.designsystem.EmptyState
 import dev.juniorz.buscore.core.designsystem.IconBadge
@@ -61,7 +66,15 @@ fun LibraryRoute(
                     title = stringResource(R.string.library_title),
                     eyebrow = stringResource(R.string.library_eyebrow),
                     subtitle = stringResource(R.string.library_subtitle),
-                )
+                ) {
+                    if (state.canCreateRoot) {
+                        FilledTonalIconButton(
+                            onClick = { viewModel.onIntent(LibraryIntent.OpenSheet(CatalogSheet.NewCategory(null, null))) },
+                        ) {
+                            Icon(BcIcons.FolderPlus, contentDescription = stringResource(R.string.catalog_new_category))
+                        }
+                    }
+                }
             }
             if (state.offline) {
                 item {
@@ -77,7 +90,19 @@ fun LibraryRoute(
                     EmptyState(
                         BcIcons.Folder,
                         stringResource(R.string.library_empty_title),
-                        body = stringResource(R.string.library_empty_body),
+                        body = stringResource(if (state.canCreateRoot) R.string.catalog_empty_owner else R.string.library_empty_body),
+                        action =
+                            if (state.canCreateRoot) {
+                                {
+                                    Button(
+                                        onClick = { viewModel.onIntent(LibraryIntent.OpenSheet(CatalogSheet.NewCategory(null, null))) },
+                                    ) {
+                                        Text(stringResource(R.string.catalog_create_first))
+                                    }
+                                }
+                            } else {
+                                null
+                            },
                     )
                 }
             }
@@ -114,10 +139,35 @@ fun LibraryRoute(
                                     tone = Tone.Info,
                                 )
                             }
+                            if (state.canWrite) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilledTonalButton(
+                                        onClick = { viewModel.onIntent(LibraryIntent.OpenSheet(CatalogSheet.NewTopic(cat.id, cat.name))) },
+                                    ) {
+                                        Icon(BcIcons.Plus, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Text(stringResource(R.string.catalog_new_topic), Modifier.padding(start = 6.dp))
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            viewModel.onIntent(
+                                                LibraryIntent.OpenSheet(CatalogSheet.NewCategory(cat.id, cat.name)),
+                                            )
+                                        },
+                                    ) {
+                                        Icon(BcIcons.FolderPlus, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Text(stringResource(R.string.catalog_new_subcategory), Modifier.padding(start = 6.dp))
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
+        }
+    }
+    state.sheet?.let { sheet ->
+        CatalogNameSheet(sheet, state.saving, onDismiss = { viewModel.onIntent(LibraryIntent.CloseSheet) }) {
+            viewModel.onIntent(LibraryIntent.Create(it))
         }
     }
 }
@@ -168,6 +218,39 @@ private fun SessionRow(
         subtitle = session.durationSec?.let { stringResource(R.string.library_minutes, (it / 60).toInt()) },
         trailing = { StatusPill(sessionStatusText(session).asString(), tone, pulse, Modifier.padding(top = 6.dp)) },
     )
+}
+
+@Composable
+private fun CatalogNameSheet(
+    sheet: CatalogSheet,
+    saving: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    val (title, subtitle) =
+        when (sheet) {
+            is CatalogSheet.NewCategory ->
+                if (sheet.parentName == null) {
+                    stringResource(R.string.catalog_new_category) to stringResource(R.string.catalog_top_level)
+                } else {
+                    stringResource(R.string.catalog_new_subcategory) to stringResource(R.string.catalog_inside, sheet.parentName)
+                }
+            is CatalogSheet.NewTopic ->
+                stringResource(R.string.catalog_new_topic) to
+                    stringResource(R.string.catalog_inside, sheet.categoryName)
+        }
+    // A new key per target resets the typed name between sheets (category → its first topic).
+    androidx.compose.runtime.key(sheet) {
+        BcNameSheet(
+            title = title,
+            subtitle = subtitle,
+            label = stringResource(R.string.catalog_name),
+            confirmLabel = stringResource(R.string.catalog_create),
+            busy = saving,
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+        )
+    }
 }
 
 /** Tone and "in progress" flag for a session's status pill. */
