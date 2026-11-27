@@ -24,4 +24,6 @@
     <string name="bc_error_root_category">Solo el propietario o un administrador pueden crear categorías principales.</string>
     <string name="bc_error_too_deep">No se pueden anidar más categorías aquí.</string>
     <string name="bc_error_invalid_name">Escribe un nombre (hasta 120 caracteres, con letras o números).</string>
+    <string name="bc_error_timeline_conflict">El orden de los audios cambió mientras tanto. Se recargó la clase: vuelve a intentarlo.</string>
+    <string name="bc_error_asset_busy">Ese audio aún se está procesando; quítalo cuando termine.</string>
 </resources>

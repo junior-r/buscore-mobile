@@ -40,3 +40,22 @@ data class AuthorizedMedia(
     val url: String,
     val headers: Map<String, String>,
 )
+
+/** One audio file of a class, at [offsetMs] in the class timeline. */
+data class SessionPart(
+    val id: String,
+    val position: Int,
+    val fileName: String,
+    val durationSec: Double?,
+    val offsetMs: Long,
+    val transcriptReady: Boolean,
+    val jobState: String?,
+)
+
+/** The ordered audio of a class. Send [version] back when reordering (409 TIMELINE_CONFLICT if stale). */
+data class SessionTimeline(
+    val version: Int,
+    /** Version of the joined class audio; part of the audio URL so a rebuilt file is fetched again. */
+    val mediaVersion: Int,
+    val parts: List<SessionPart>,
+)

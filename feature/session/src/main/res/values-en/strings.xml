@@ -9,4 +9,15 @@
     <string name="session_forward10">Forward 10 seconds</string>
     <string name="session_play">Play</string>
     <string name="session_pause">Pause</string>
+    <string name="session_parts">Class audio</string>
+    <string name="session_part_up">Move up</string>
+    <string name="session_part_down">Move down</string>
+    <string name="session_part_remove">Remove audio</string>
+    <string name="session_part_removed">“%1$s” removed from the class.</string>
+    <string name="session_part_remove_title">Remove this audio?</string>
+    <string name="session_part_remove_body">“%1$s” will no longer be part of the class and its transcript will stop appearing in search.</string>
+    <string name="session_part_remove_confirm">Remove</string>
+    <string name="session_part_cancel">Cancel</string>
+    <string name="session_part_hint">Order the parts with the arrows; the class transcript and audio follow automatically.</string>
+    <string name="session_part_processing">Processing</string>
 </resources>

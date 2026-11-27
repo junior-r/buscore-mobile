@@ -9,4 +9,15 @@
     <string name="session_forward10">Adelante 10 segundos</string>
     <string name="session_play">Reproducir</string>
     <string name="session_pause">Pausar</string>
+    <string name="session_parts">Audios de la clase</string>
+    <string name="session_part_up">Subir</string>
+    <string name="session_part_down">Bajar</string>
+    <string name="session_part_remove">Quitar audio</string>
+    <string name="session_part_removed">«%1$s» quitado de la clase.</string>
+    <string name="session_part_remove_title">¿Quitar este audio?</string>
+    <string name="session_part_remove_body">«%1$s» deja de formar parte de la clase y su transcripción ya no aparecerá en búsquedas.</string>
+    <string name="session_part_remove_confirm">Quitar</string>
+    <string name="session_part_cancel">Cancelar</string>
+    <string name="session_part_hint">Ordena las partes con las flechas; la transcripción y el audio de la clase se reordenan solos.</string>
+    <string name="session_part_processing">Procesando</string>
 </resources>

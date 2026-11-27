@@ -28,9 +28,12 @@ fun errorText(code: String?): UiText =
                     "ROOT_CATEGORY_FORBIDDEN" -> R.string.bc_error_root_category
                     "CATEGORY_TOO_DEEP" -> R.string.bc_error_too_deep
                     "INVALID_NAME", "INVALID_SLUG" -> R.string.bc_error_invalid_name
+                    "TIMELINE_CONFLICT", "TIMELINE_MISMATCH" -> R.string.bc_error_timeline_conflict
+                    "ASSET_BUSY" -> R.string.bc_error_asset_busy
                     else -> R.string.bc_error_generic
                 }
         },
     )
 
-private val NOT_FOUND_CODES = setOf("NOT_FOUND", "SESSION_NOT_FOUND", "CONCEPT_NOT_FOUND", "TOPIC_NOT_FOUND", "CATEGORY_NOT_FOUND")
+private val NOT_FOUND_CODES =
+    setOf("NOT_FOUND", "SESSION_NOT_FOUND", "CONCEPT_NOT_FOUND", "TOPIC_NOT_FOUND", "CATEGORY_NOT_FOUND", "ASSET_NOT_FOUND")
