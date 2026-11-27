@@ -14,6 +14,43 @@ import androidx.compose.ui.unit.dp
  * as 24 dp stroke vectors. `Icon(tint = …)` colours them.
  */
 object BcIcons {
+    val Plus: ImageVector by lazy {
+        icon(
+            "Plus",
+            "M5 12h14",
+            "M12 5v14",
+        )
+    }
+    val FolderPlus: ImageVector by lazy {
+        icon(
+            "FolderPlus",
+            "M12 10v6",
+            "M9 13h6",
+            "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+        )
+    }
+    val ArrowUp: ImageVector by lazy {
+        icon(
+            "ArrowUp",
+            "m5 12 7-7 7 7",
+            "M12 19V5",
+        )
+    }
+    val ArrowDown: ImageVector by lazy {
+        icon(
+            "ArrowDown",
+            "M12 5v14",
+            "m19 12-7 7-7-7",
+        )
+    }
+    val Trash: ImageVector by lazy {
+        icon(
+            "Trash",
+            "M3 6h18",
+            "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6",
+            "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2",
+        )
+    }
     val Close: ImageVector by lazy {
         icon(
             "Close",
@@ -266,6 +303,44 @@ object BcIcons {
         icon(
             "Stop",
             "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z",
+        )
+    }
+    val Camera: ImageVector by lazy {
+        icon(
+            "Camera",
+            "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z",
+            "M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+        )
+    }
+    val Image: ImageVector by lazy {
+        icon(
+            "Image",
+            "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+            "M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+            "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21",
+        )
+    }
+    val Tag: ImageVector by lazy {
+        icon(
+            "Tag",
+            "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
+            "M7.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z",
+        )
+    }
+    val Trash2: ImageVector by lazy {
+        icon(
+            "Trash2",
+            "M3 6h18",
+            "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6",
+            "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2",
+            "M10 11v6",
+            "M14 11v6",
+        )
+    }
+    val Check: ImageVector by lazy {
+        icon(
+            "Check",
+            "M20 6 9 17l-5-5",
         )
     }
 }

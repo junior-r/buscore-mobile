@@ -18,4 +18,15 @@
     <string name="session_status_no_audio">Sin audio</string>
     <string name="sessions_empty_title">Todavía no hay clases</string>
     <string name="sessions_empty_body">Graba o importa una clase en la pestaña Grabar.</string>
+    <string name="catalog_new_category">Nueva categoría</string>
+    <string name="catalog_new_subcategory">Subcategoría</string>
+    <string name="catalog_new_topic">Nuevo tema</string>
+    <string name="catalog_top_level">Categoría principal</string>
+    <string name="catalog_inside">Dentro de «%1$s»</string>
+    <string name="catalog_name">Nombre</string>
+    <string name="catalog_create">Crear</string>
+    <string name="catalog_category_created">Categoría «%1$s» creada.</string>
+    <string name="catalog_topic_created">Tema «%1$s» creado.</string>
+    <string name="catalog_empty_owner">Crea la primera categoría y un tema dentro para empezar a grabar clases.</string>
+    <string name="catalog_create_first">Crear la primera categoría</string>
 </resources>

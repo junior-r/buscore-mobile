@@ -180,3 +180,59 @@ interface RecordingDao {
         state: String,
     )
 }
+
+@Dao
+interface PhotoDao {
+    @Query("SELECT * FROM photos ORDER BY createdAtMs DESC")
+    fun all(): Flow<List<PhotoEntity>>
+
+    @Query("SELECT * FROM photos WHERE id = :id")
+    fun observe(id: String): Flow<PhotoEntity?>
+
+    @Query("SELECT * FROM photos WHERE id = :id")
+    suspend fun find(id: String): PhotoEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(photo: PhotoEntity)
+
+    @Query("UPDATE photos SET name = :name WHERE id = :id")
+    suspend fun rename(
+        id: String,
+        name: String,
+    )
+
+    @Query("UPDATE photos SET tagsJson = :tagsJson WHERE id = :id")
+    suspend fun setTags(
+        id: String,
+        tagsJson: String,
+    )
+
+    @Query("UPDATE photos SET topicId = :topicId WHERE id = :id")
+    suspend fun linkTopic(
+        id: String,
+        topicId: String?,
+    )
+
+    @Query(
+        "UPDATE photos SET analysisState = :state, analysisDepth = COALESCE(:depth, analysisDepth), analysisError = :error WHERE id = :id",
+    )
+    suspend fun setAnalysisState(
+        id: String,
+        state: String,
+        depth: String?,
+        error: String?,
+    )
+
+    @Query(
+        "UPDATE photos SET analysisState = 'DONE', analysisJson = :json, analysisProvider = :provider, analyzedAtMs = :at, analysisError = NULL WHERE id = :id",
+    )
+    suspend fun saveAnalysis(
+        id: String,
+        json: String,
+        provider: String,
+        at: Long,
+    )
+
+    @Query("DELETE FROM photos WHERE id = :id")
+    suspend fun delete(id: String)
+}

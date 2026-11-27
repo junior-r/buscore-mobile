@@ -147,6 +147,15 @@ Rules (Konsist tests enforce them):
   next due ("Otra vez" +1 min, else +1 day) and `ReviewSyncWorker` (core:upload, unique work,
   `CONNECTED`, backoff) sends batches; the server rebuilds FSRS from the logs, then the queue is
   refreshed. Pending reviews survive sign-out.
+- **Photos (`feature:photos`, Room v5):** CameraX 1.6.2 (Apache-2.0) captures straight into
+  MediaStore `Pictures/BusCore` (shared gallery, survives uninstall, no storage permission on API
+  29+); camera errors show a state, never crash. The system photo picker imports an image by
+  copying it into the same folder (`PhotoImporter`). Room `photos` keeps name, tags (normalized by
+  `PhotoRules`), topic link and the analysis JSON. Nothing is uploaded unless the user taps
+  "Análisis rápido/detallado": `PhotoAnalysisWorker` (unique per photo, `CONNECTED`, backoff)
+  re-encodes ≤ 2048 px JPEG with `ImageDecoder` (no EXIF) and calls `POST /api/v1/photos/analyze`
+  (200 s read timeout). `AI_UNAVAILABLE`/network/5xx → WAITING (retried, shown as normal waiting);
+  other codes → FAILED. Entry: camera icon in the Record header.
 - **Ask (`feature:knowledge` AskScreen):** system speech recognizer (`RecognizerIntent`, offline
   preferred) → `/qa/ask`; "Escuchar" uses server audio (`/voice/speak`, ExoPlayer with the authed
   data source) and falls back to Android `TextToSpeech` (manifest `<queries>` for TTS/recognition).

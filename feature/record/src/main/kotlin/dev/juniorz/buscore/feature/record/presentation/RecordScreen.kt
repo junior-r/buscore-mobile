@@ -29,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +39,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.juniorz.buscore.core.designsystem.BcCard
 import dev.juniorz.buscore.core.designsystem.BcIcons
+import dev.juniorz.buscore.core.designsystem.BcNameSheet
 import dev.juniorz.buscore.core.designsystem.BusCore
 import dev.juniorz.buscore.core.designsystem.GradientProgress
 import dev.juniorz.buscore.core.designsystem.IconBadge
@@ -77,12 +80,14 @@ fun RecordRoute(
     sharedUri: String?,
     onSharedConsumed: () -> Unit,
     onOpenSession: (String) -> Unit,
+    onPhotos: () -> Unit = {},
     viewModel: RecordViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val defaultTitle = stringResource(R.string.record_default_title)
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-            if (granted[Manifest.permission.RECORD_AUDIO] == true) viewModel.onIntent(RecordIntent.Start)
+            if (granted[Manifest.permission.RECORD_AUDIO] == true) viewModel.onIntent(RecordIntent.Start(defaultTitle))
         }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -110,6 +115,7 @@ fun RecordRoute(
             onSharedConsumed()
         },
         onOpenSession = onOpenSession,
+        onPhotos = onPhotos,
     )
 }
 
@@ -182,6 +188,7 @@ fun RecordScreen(
     onPick: () -> Unit,
     onImportShared: () -> Unit,
     onOpenSession: (String) -> Unit,
+    onPhotos: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     var elapsed by remember { mutableStateOf(0L) }
@@ -198,6 +205,10 @@ fun RecordScreen(
                 title = stringResource(R.string.record_title),
                 eyebrow = stringResource(R.string.record_eyebrow),
                 subtitle = stringResource(R.string.record_subtitle),
+                actions = {
+                    // Board photos live next to recordings: both are "capture" for a class.
+                    IconButton(onClick = onPhotos) { Icon(BcIcons.Camera, contentDescription = stringResource(R.string.record_photos)) }
+                },
             )
         }
         item {
@@ -225,6 +236,31 @@ fun RecordScreen(
                             })
                         }
                     }
+                }
+                val canAddTopic = state.canWrite && state.categories.isNotEmpty()
+                val canAddFirstCategory = state.categories.isEmpty() && state.canCreateRoot
+                if (recording == null && (canAddTopic || canAddFirstCategory)) {
+                    TextButton(
+                        onClick = {
+                            onIntent(
+                                RecordIntent.OpenSheet(
+                                    if (canAddTopic) RecordSheet.NewTopic(state.categories.singleOrNull()?.id) else RecordSheet.NewCategory,
+                                ),
+                            )
+                        },
+                    ) {
+                        Icon(BcIcons.Plus, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(
+                            stringResource(if (canAddTopic) R.string.record_new_topic else R.string.record_new_category),
+                            Modifier.padding(start = 6.dp),
+                        )
+                    }
+                } else if (state.topics.isEmpty() && !state.canWrite) {
+                    Text(
+                        stringResource(R.string.record_no_access),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 OutlinedTextField(
                     value = state.title,
@@ -320,6 +356,56 @@ fun RecordScreen(
                         TextButton(
                             onClick = { onIntent(RecordIntent.Retry(r.clientUploadId)) },
                         ) { Text(stringResource(R.string.record_retry)) }
+                    }
+                }
+            }
+        }
+    }
+    state.sheet?.let { sheet -> RecordCatalogSheet(sheet, state, onIntent) }
+}
+
+@Composable
+private fun RecordCatalogSheet(
+    sheet: RecordSheet,
+    state: RecordUiState,
+    onIntent: (RecordIntent) -> Unit,
+) {
+    var picking by remember { mutableStateOf(false) }
+    key(sheet is RecordSheet.NewCategory) {
+        BcNameSheet(
+            title = stringResource(if (sheet is RecordSheet.NewCategory) R.string.record_new_category else R.string.record_new_topic),
+            label = stringResource(R.string.record_name),
+            confirmLabel = stringResource(R.string.record_create),
+            busy = state.saving,
+            canConfirm = sheet is RecordSheet.NewCategory || (sheet as RecordSheet.NewTopic).categoryId != null,
+            onDismiss = { onIntent(RecordIntent.CloseSheet) },
+            onConfirm = { onIntent(RecordIntent.CreateInSheet(it)) },
+        ) {
+            if (sheet is RecordSheet.NewTopic) {
+                Box {
+                    OutlinedButton(
+                        onClick = { picking = true },
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) {
+                        Icon(BcIcons.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(
+                            state.categories.firstOrNull { it.id == sheet.categoryId }?.name
+                                ?: stringResource(R.string.record_choose_category),
+                            modifier = Modifier.weight(1f).padding(start = 10.dp),
+                            maxLines = 1,
+                        )
+                    }
+                    DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+                        state.categories.forEach { c ->
+                            DropdownMenuItem(
+                                text = { Text("\u00A0".repeat(c.depth * 2) + c.name) },
+                                onClick = {
+                                    onIntent(RecordIntent.PickSheetCategory(c.id))
+                                    picking = false
+                                },
+                            )
+                        }
                     }
                 }
             }

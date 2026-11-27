@@ -47,6 +47,11 @@ fun networkModule(
     single<StudyApi> { get<Retrofit>().create(StudyApi::class.java) }
     single<QaApi> { get<Retrofit>().create(QaApi::class.java) }
     single<ApkApi> { get<Retrofit>().create(ApkApi::class.java) }
+    // Photo analysis may take minutes (detailed analysis on the CLI): own read timeout.
+    single<PhotosApi> {
+        val client = get<OkHttpClient>().newBuilder().readTimeout(200, TimeUnit.SECONDS).build()
+        retrofit(baseUrl, client, get()).create(PhotosApi::class.java)
+    }
     // Same origin as the API: Cloudflare (prod) / the web dev server (debug) routes /files/ to tusd.
     single { TusClient(get(), baseUrl.trimEnd('/') + "/files/") }
     single { ApkDownloader(get(PLAIN), baseUrl) }
