@@ -186,6 +186,13 @@ admin portal. The backend accepts only APKs with the pinned signing-cert SHA-256
 - Signing: `keystore.properties` (git-ignored: `storeFile`, `storePassword`, `keyAlias`,
   `keyPassword`); without it `assembleRelease` is unsigned. Version from `gradle.properties`
   (`buscore.versionCode`, `buscore.versionName`) or `-P` overrides.
+- CI release (`.github/workflows/release.yml`): on push to `main` only. The keystore comes from the
+  `BUSCORE_KEYSTORE_BASE64` secret, decoded into `$RUNNER_TEMP` (never the workspace or `.dev/`),
+  mounted read-only; passwords/alias as `BUSCORE_SIGNING_*` env vars (they win over
+  `keystore.properties`). versionCode = `BUSCORE_VERSION_CODE_BASE` (1000) + run × 10 + attempt
+  (strictly increasing). Publishes with `Authorization: Deploy <BUSCORE_DEPLOY_TOKEN>` to
+  `/api/v1/admin/apk-releases`; the backend keeps the newest 3 per channel. No GitHub Release and no
+  workflow artifact: downloads only through the portal. Without the secrets the job is skipped.
 - Local QA only: `scripts/dev-keystore.sh` creates a throwaway keystore in `.dev/` (never the
   owner's key) and writes its cert SHA-256 for the dev backend pin.
 - Emulator QA: `docker/android-emulator.Dockerfile` (headless, KVM, `--network host`; the debug
