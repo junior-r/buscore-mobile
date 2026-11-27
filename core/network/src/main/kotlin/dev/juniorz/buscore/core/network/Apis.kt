@@ -4,8 +4,11 @@ import dev.juniorz.buscore.core.network.generated.model.ApkUpdateCheckOutput
 import dev.juniorz.buscore.core.network.generated.model.AskQuestion
 import dev.juniorz.buscore.core.network.generated.model.AudioJobDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.CategoryListOutput
+import dev.juniorz.buscore.core.network.generated.model.CategoryOutput
 import dev.juniorz.buscore.core.network.generated.model.ConceptDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.ConceptListOutput
+import dev.juniorz.buscore.core.network.generated.model.CreateCategoryRequest
+import dev.juniorz.buscore.core.network.generated.model.CreateTopicRequest
 import dev.juniorz.buscore.core.network.generated.model.CurrentUserOutput
 import dev.juniorz.buscore.core.network.generated.model.QaResultOutput
 import dev.juniorz.buscore.core.network.generated.model.RefreshRequest
@@ -20,9 +23,11 @@ import dev.juniorz.buscore.core.network.generated.model.SpeechOutput
 import dev.juniorz.buscore.core.network.generated.model.StudyQueueOutput
 import dev.juniorz.buscore.core.network.generated.model.SubmitReviews
 import dev.juniorz.buscore.core.network.generated.model.TopicListOutput
+import dev.juniorz.buscore.core.network.generated.model.TopicOutput
 import dev.juniorz.buscore.core.network.generated.model.TranscriptOutput
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -56,6 +61,19 @@ interface CatalogApi {
     suspend fun topics(
         @Path("id") categoryId: String,
     ): TopicListOutput
+
+    @POST("api/v1/categories")
+    suspend fun createCategory(
+        @Body body: CreateCategoryRequest,
+        @Header("Idempotency-Key") idempotencyKey: String,
+    ): CategoryOutput
+
+    @POST("api/v1/categories/{id}/topics")
+    suspend fun createTopic(
+        @Path("id") categoryId: String,
+        @Body body: CreateTopicRequest,
+        @Header("Idempotency-Key") idempotencyKey: String,
+    ): TopicOutput
 }
 
 interface SessionsApi {

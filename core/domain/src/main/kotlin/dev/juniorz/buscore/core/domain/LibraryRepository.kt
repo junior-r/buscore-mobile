@@ -35,4 +35,15 @@ interface LibraryRepository {
     suspend fun refreshTranscript(sessionId: String): Result<Unit>
 
     fun audio(sessionId: String): AuthorizedMedia
+
+    /** Creates on the server, then caches it in Room so lists update at once. */
+    suspend fun createCategory(
+        name: String,
+        parentId: String?,
+    ): Result<Category>
+
+    suspend fun createTopic(
+        categoryId: String,
+        name: String,
+    ): Result<Topic>
 }

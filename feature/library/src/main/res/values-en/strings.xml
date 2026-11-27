@@ -18,4 +18,15 @@
     <string name="session_status_no_audio">No audio</string>
     <string name="sessions_empty_title">No classes yet</string>
     <string name="sessions_empty_body">Record or import a class in the Record tab.</string>
+    <string name="catalog_new_category">New category</string>
+    <string name="catalog_new_subcategory">Subcategory</string>
+    <string name="catalog_new_topic">New topic</string>
+    <string name="catalog_top_level">Top-level category</string>
+    <string name="catalog_inside">Inside “%1$s”</string>
+    <string name="catalog_name">Name</string>
+    <string name="catalog_create">Create</string>
+    <string name="catalog_category_created">Category “%1$s” created.</string>
+    <string name="catalog_topic_created">Topic “%1$s” created.</string>
+    <string name="catalog_empty_owner">Create the first category and a topic inside it to start recording classes.</string>
+    <string name="catalog_create_first">Create the first category</string>
 </resources>

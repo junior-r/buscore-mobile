@@ -31,4 +31,14 @@
     <string name="upload_failed_forbidden">No permission to upload to this topic</string>
     <string name="upload_failed_missing">The file no longer exists</string>
     <string name="upload_failed">Failed: %1$s</string>
+    <string name="record_default_title">Class</string>
+    <string name="record_new_topic">New topic</string>
+    <string name="record_new_category">Create the first category</string>
+    <string name="record_no_access">You have no topics to record in yet. Ask the administrator for access.</string>
+    <string name="record_name">Name</string>
+    <string name="record_create">Create</string>
+    <string name="record_choose_category">Choose a category</string>
+    <string name="record_category_created">Category “%1$s” created. Now create a topic.</string>
+    <string name="record_topic_created">Topic “%1$s” created and selected.</string>
+    <string name="record_error_category_required">Choose a category for the topic.</string>
 </resources>

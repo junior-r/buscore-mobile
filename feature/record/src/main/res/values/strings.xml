@@ -31,4 +31,14 @@
     <string name="upload_failed_forbidden">Sin permiso para subir a este tema</string>
     <string name="upload_failed_missing">El archivo ya no existe</string>
     <string name="upload_failed">Falló: %1$s</string>
+    <string name="record_default_title">Clase</string>
+    <string name="record_new_topic">Nuevo tema</string>
+    <string name="record_new_category">Crear la primera categoría</string>
+    <string name="record_no_access">Aún no tienes temas donde grabar. Pide acceso al administrador.</string>
+    <string name="record_name">Nombre</string>
+    <string name="record_create">Crear</string>
+    <string name="record_choose_category">Elige una categoría</string>
+    <string name="record_category_created">Categoría «%1$s» creada. Ahora crea un tema.</string>
+    <string name="record_topic_created">Tema «%1$s» creado y elegido.</string>
+    <string name="record_error_category_required">Elige una categoría para el tema.</string>
 </resources>
