@@ -98,3 +98,23 @@ data class RecordingWithTask(
     val serverState: String?,
     val sessionId: String?,
 )
+
+/**
+ * A photo taken in the app (schema v5). The image itself is in MediaStore (Pictures/BusCore);
+ * tags are stored as a JSON array, the analysis as the server's JSON.
+ */
+@Entity(tableName = "photos", indices = [Index("createdAtMs")])
+data class PhotoEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val contentUri: String,
+    val tagsJson: String,
+    val topicId: String?,
+    val createdAtMs: Long,
+    val analysisState: String,
+    val analysisDepth: String?,
+    val analysisJson: String?,
+    val analysisProvider: String?,
+    val analyzedAtMs: Long?,
+    val analysisError: String?,
+)

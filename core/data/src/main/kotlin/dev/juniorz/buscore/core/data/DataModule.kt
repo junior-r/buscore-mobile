@@ -10,6 +10,9 @@ import dev.juniorz.buscore.core.data.auth.AuthRepositoryImpl
 import dev.juniorz.buscore.core.data.auth.DataStoreProfileCache
 import dev.juniorz.buscore.core.data.knowledge.KnowledgeRepositoryImpl
 import dev.juniorz.buscore.core.data.library.LibraryRepositoryImpl
+import dev.juniorz.buscore.core.data.photos.MediaStorePhotoImporter
+import dev.juniorz.buscore.core.data.photos.PhotoEncoder
+import dev.juniorz.buscore.core.data.photos.PhotoRepositoryImpl
 import dev.juniorz.buscore.core.data.recording.RecordingRepositoryImpl
 import dev.juniorz.buscore.core.data.settings.DataStoreSettingsRepository
 import dev.juniorz.buscore.core.data.study.AskRepositoryImpl
@@ -22,6 +25,8 @@ import dev.juniorz.buscore.core.domain.AskRepository
 import dev.juniorz.buscore.core.domain.AuthRepository
 import dev.juniorz.buscore.core.domain.KnowledgeRepository
 import dev.juniorz.buscore.core.domain.LibraryRepository
+import dev.juniorz.buscore.core.domain.PhotoImporter
+import dev.juniorz.buscore.core.domain.PhotoRepository
 import dev.juniorz.buscore.core.domain.RecordingRepository
 import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.domain.StudyRepository
@@ -58,6 +63,17 @@ fun dataModule(
     single<LibraryRepository> { LibraryRepositoryImpl(get(), get(), get(), get(), baseUrl, Dispatchers.IO) }
     single<KnowledgeRepository> { KnowledgeRepositoryImpl(get(), get(), Dispatchers.IO) }
     single<StudyRepository> { StudyRepositoryImpl(get(), get(), get(), Dispatchers.IO) }
+    single<PhotoImporter> { MediaStorePhotoImporter(androidContext().contentResolver, Dispatchers.IO) }
+    single<PhotoRepository> {
+        PhotoRepositoryImpl(
+            get(),
+            get(),
+            PhotoEncoder(androidContext().contentResolver),
+            get(),
+            get(),
+            Dispatchers.IO,
+        )
+    }
     single<AskRepository> { AskRepositoryImpl(get(), baseUrl, Dispatchers.IO) }
     single<RecordingRepository> { RecordingRepositoryImpl(get(), get(), get(), Dispatchers.IO) }
     single<UpdateRepository> { UpdateRepositoryImpl(get(), get(), installedVersionCode, androidContext().cacheDir, Dispatchers.IO) }

@@ -12,6 +12,7 @@ fun NavGraphBuilder.recordScreen(
     sharedUri: () -> String?,
     onSharedConsumed: () -> Unit,
     onOpenSession: (String) -> Unit,
+    onPhotos: () -> Unit,
 ) {
-    composable<RecordDestination> { RecordRoute(sharedUri(), onSharedConsumed, onOpenSession) }
+    composable<RecordDestination> { RecordRoute(sharedUri(), onSharedConsumed, onOpenSession, onPhotos) }
 }

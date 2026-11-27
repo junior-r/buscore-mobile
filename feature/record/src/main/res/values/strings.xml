@@ -31,6 +31,7 @@
     <string name="upload_failed_forbidden">Sin permiso para subir a este tema</string>
     <string name="upload_failed_missing">El archivo ya no existe</string>
     <string name="upload_failed">Falló: %1$s</string>
+    <string name="record_photos">Fotos de placas</string>
     <string name="record_default_title">Clase</string>
     <string name="record_new_topic">Nuevo tema</string>
     <string name="record_new_category">Crear la primera categoría</string>
