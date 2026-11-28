@@ -166,6 +166,10 @@ Rules (Konsist tests enforce them):
   as web); timeline rows and component quotes seek the player. The concept map is Mermaid built
   by `conceptMapMermaid` (core:domain). Owners/admins (`UserProfile.canRequestVisuals`, permission
   `system:read`) get the picker sheet (every kind with what/example + focus) and suggestions.
+  Kinds a newer backend adds (e.g. `SIMULATION`) are listed with their title and status plus a
+  "open it in the web app" notice (`SessionVisual.kind == null`); their suggestions are skipped.
+  Generated enums use `enumUnknownDefaultCase` (`additionalProperties`; `configOptions` ignores
+  it), so unknown values decode as `UNKNOWN_DEFAULT_OPEN_API` instead of failing the response.
   Job progress (`SessionTimeline.job`: percent, place in the upload queue, GPU queue, step hint)
   shows in `JobProgressCard`; the ViewModel polls every 5–10 s only while something is in progress.
 - **Ask (`feature:knowledge` AskScreen):** one big voice button (idle → listening → thinking →

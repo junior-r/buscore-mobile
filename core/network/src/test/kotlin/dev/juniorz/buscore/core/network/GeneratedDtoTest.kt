@@ -5,6 +5,7 @@ import dev.juniorz.buscore.core.network.generated.model.ConceptMapOutput
 import dev.juniorz.buscore.core.network.generated.model.LatestVisualSuggestionsOutput
 import dev.juniorz.buscore.core.network.generated.model.PhotoAnalysisResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SchematicListOutput
+import dev.juniorz.buscore.core.network.generated.model.SchematicListOutputItemsInner
 import dev.juniorz.buscore.core.network.generated.model.SearchResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionPageOutput
@@ -163,6 +164,22 @@ class GeneratedDtoTest {
         assertNotNull(dto.items.first { it.kind.value == "MIND_MAP" }.mindMap)
         assertNotNull(dto.items.first { it.kind.value == "DIAGNOSTIC_FLOW" }.diagnosticFlow)
         assertNull(dto.items.first { it.kind.value == "POWER_TREE" }.timeline)
+    }
+
+    @Test
+    fun `visual kinds unknown to this app version decode instead of failing the list`() {
+        val dto =
+            json.decodeFromString<SchematicListOutput>(
+                """
+                {"items":[{"id":"01a20b49-e5e3-7d41-b011-0b2b050767c9","sessionId":"01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+                 "kind":"SIMULATION","status":"READY","statusReason":null,"title":"Secuencia de encendido","focus":null,
+                 "graph":null,"mindMap":null,"diagnosticFlow":null,"timeline":null,"components":null,"simulation":{"schema":"sim.v1"},
+                 "mermaid":null,"dot":null,"wavedrom":null,"retryAt":null,
+                 "createdAt":"2026-11-24T02:02:02.085Z","updatedAt":"2026-11-24T02:02:11.799Z"}]}
+                """.trimIndent(),
+            )
+        assertEquals(SchematicListOutputItemsInner.Kind.UNKNOWN_DEFAULT_OPEN_API, dto.items.single().kind)
+        assertEquals("Secuencia de encendido", dto.items.single().title)
     }
 
     @Test

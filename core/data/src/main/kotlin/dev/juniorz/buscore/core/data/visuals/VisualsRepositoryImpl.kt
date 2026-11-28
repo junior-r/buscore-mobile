@@ -27,7 +27,7 @@ class VisualsRepositoryImpl(
     private val api: VisualsApi,
     private val io: CoroutineDispatcher,
 ) : VisualsRepository {
-    override suspend fun visuals(sessionId: String) = result { api.visuals(sessionId).items.mapNotNull { it.toModel() } }
+    override suspend fun visuals(sessionId: String) = result { api.visuals(sessionId).items.map { it.toModel() } }
 
     override suspend fun request(
         sessionId: String,
@@ -65,9 +65,25 @@ private fun kindOf(value: String): VisualKind? = VisualKind.entries.firstOrNull 
 
 private fun statusOf(value: String): VisualStatus = VisualStatus.entries.firstOrNull { it.name == value } ?: VisualStatus.PENDING
 
-/** Kinds this app version does not know yet are skipped instead of crashing. */
-internal fun SchematicListOutputItemsInner.toModel(): SessionVisual? {
-    val kind = kindOf(kind.value) ?: return null
+/**
+ * Kinds this app version does not know yet (newer backend; the generated enum decodes them as
+ * UNKNOWN_DEFAULT_OPEN_API) keep their title and status but no content: the UI points to the web.
+ */
+internal fun SchematicListOutputItemsInner.toModel(): SessionVisual {
+    val kind = kindOf(kind.value)
+    if (kind == null) {
+        return SessionVisual(
+            id = id,
+            kind = null,
+            status = statusOf(status.value),
+            statusReason = statusReason,
+            title = title,
+            focus = focus,
+            mermaid = null,
+            timeline = null,
+            components = null,
+        )
+    }
     return SessionVisual(
         id = id,
         kind = kind,

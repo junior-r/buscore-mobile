@@ -27,10 +27,14 @@ enum class VisualKind(
 
 enum class VisualStatus { PENDING, WAITING_QUOTA, READY, FAILED }
 
-/** One generated visual of a class. Exactly one of [mermaid], [timeline], [components] is set when READY. */
+/**
+ * One generated visual of a class. Exactly one of [mermaid], [timeline], [components] is set when
+ * READY, except for kinds this app version does not know ([kind] null): those are listed without
+ * content and point the user to the web app.
+ */
 data class SessionVisual(
     val id: String,
-    val kind: VisualKind,
+    val kind: VisualKind?,
     val status: VisualStatus,
     val statusReason: String?,
     val title: String?,
@@ -40,6 +44,9 @@ data class SessionVisual(
     val components: List<KeyComponent>?,
 ) {
     val generating: Boolean get() = status == VisualStatus.PENDING || status == VisualStatus.WAITING_QUOTA
+
+    /** A kind added by a newer backend: this app version cannot draw it. */
+    val unsupported: Boolean get() = kind == null
 }
 
 data class TimelineSection(

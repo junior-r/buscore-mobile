@@ -141,7 +141,7 @@ fun VisualsTab(
         )
     }
     expanded?.let { v ->
-        v.mermaid?.let { FullscreenDiagram(v.title ?: stringResource(kindTexts(v.kind).name), it) { expanded = null } }
+        v.mermaid?.let { FullscreenDiagram(v.title ?: stringResource(kindName(v.kind)), it) { expanded = null } }
     }
 }
 
@@ -200,7 +200,7 @@ private fun VisualCard(
     onSeek: (Long) -> Unit,
     onExpand: () -> Unit,
 ) {
-    val name = stringResource(kindTexts(visual.kind).name)
+    val name = stringResource(kindName(visual.kind))
     BcCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -234,6 +234,10 @@ private fun VisualCard(
             visual.statusReason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         }
         if (visual.status != VisualStatus.READY) return@BcCard
+        if (visual.unsupported) {
+            Notice(stringResource(R.string.visuals_unsupported), tone = Tone.Info)
+            return@BcCard
+        }
         when {
             visual.timeline != null -> visual.timeline!!.forEach { TimelineRow(it, onSeek) }
             visual.components != null -> visual.components!!.forEach { ComponentCard(it, onSeek) }
