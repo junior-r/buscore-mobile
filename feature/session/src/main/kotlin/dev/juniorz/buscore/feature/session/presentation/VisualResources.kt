@@ -19,6 +19,10 @@ data class KindTexts(
     @param:StringRes val example: Int,
 )
 
+/** Display name of a kind; null = a kind this app version does not know yet. */
+@StringRes
+fun kindName(kind: VisualKind?): Int = kind?.let { kindTexts(it).name } ?: R.string.visuals_kind_unsupported
+
 fun kindTexts(kind: VisualKind): KindTexts =
     when (kind) {
         VisualKind.MIND_MAP -> KindTexts(R.string.kind_MIND_MAP, R.string.kind_help_MIND_MAP, R.string.kind_example_MIND_MAP)

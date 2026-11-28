@@ -58,6 +58,8 @@
     <string name="visuals_status_failed">No se pudo generar</string>
     <string name="visuals_focus">Enfoque: %1$s</string>
     <string name="visuals_expand">Ver en grande</string>
+    <string name="visuals_kind_unsupported">Visual nuevo</string>
+    <string name="visuals_unsupported">Este tipo de visual todavía no se puede ver en la app. Ábrelo en la versión web de BusCore.</string>
     <string name="visuals_close">Cerrar</string>
     <string name="visuals_zoom_hint">Pellizca para acercar · arrastra para mover</string>
     <string name="visuals_suggest">Sugerir con IA</string>

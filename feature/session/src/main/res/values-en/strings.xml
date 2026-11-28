@@ -58,6 +58,8 @@
     <string name="visuals_status_failed">Could not generate</string>
     <string name="visuals_focus">Focus: %1$s</string>
     <string name="visuals_expand">View large</string>
+    <string name="visuals_kind_unsupported">New visual</string>
+    <string name="visuals_unsupported">This kind of visual cannot be shown in the app yet. Open it in the BusCore web app.</string>
     <string name="visuals_close">Close</string>
     <string name="visuals_zoom_hint">Pinch to zoom · drag to move</string>
     <string name="visuals_suggest">Suggest with AI</string>

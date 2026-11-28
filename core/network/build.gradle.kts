@@ -35,6 +35,9 @@ openApiGenerate {
             "sourceFolder" to "src/main/kotlin",
         ),
     )
+    // Values added by newer backends (e.g. a new visual kind) decode as UNKNOWN_DEFAULT_OPEN_API
+    // instead of failing the whole response in installed app versions.
+    additionalProperties.set(mapOf("enumUnknownDefaultCase" to "true"))
     // kotlinx.serialization has no built-in serializers for java.util.UUID / BigDecimal.
     typeMappings.set(mapOf("UUID" to "kotlin.String", "number" to "kotlin.Double", "decimal" to "kotlin.Double"))
     importMappings.set(mapOf("java.util.UUID" to "kotlin.String", "java.math.BigDecimal" to "kotlin.Double"))
