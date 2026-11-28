@@ -43,6 +43,10 @@ class HomeViewModelTest {
             override suspend fun setThemeMode(mode: ThemeMode) {
                 stored.value = mode
             }
+
+            override val permissionsIntroDone = MutableStateFlow(true)
+
+            override suspend fun setPermissionsIntroDone() = Unit
         }
 
     private val languages =

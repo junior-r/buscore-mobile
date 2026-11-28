@@ -1,11 +1,16 @@
 package dev.juniorz.buscore.core.network
 
 import dev.juniorz.buscore.core.network.generated.model.AudioJobDetailOutput
+import dev.juniorz.buscore.core.network.generated.model.ConceptMapOutput
+import dev.juniorz.buscore.core.network.generated.model.LatestVisualSuggestionsOutput
 import dev.juniorz.buscore.core.network.generated.model.PhotoAnalysisResultOutput
+import dev.juniorz.buscore.core.network.generated.model.SchematicListOutput
 import dev.juniorz.buscore.core.network.generated.model.SearchResultOutput
+import dev.juniorz.buscore.core.network.generated.model.SessionDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionPageOutput
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
@@ -116,6 +121,21 @@ class GeneratedDtoTest {
     }
 
     @Test
+    fun `voice answer without server audio decodes`() {
+        val dto =
+            json.decodeFromString<dev.juniorz.buscore.core.network.generated.model.VoiceAnswerOutput>(
+                """
+                {"question":"qué es el vcore","mode":"ANSWER","answer":"El VCORE [1].","short":"El VCORE.",
+                 "citations":[{"n":1,"sessionId":"s1","sessionTitle":"Clase","startMs":4200,"snippet":"vcore"}],
+                 "excerpts":[],"degradedReason":null,"transcript":"qué es el vcore","spokenText":"El VCORE.","audioUrl":null}
+                """.trimIndent(),
+            )
+        assertEquals("qué es el vcore", dto.transcript)
+        assertEquals(4200, dto.citations.single().startMs)
+        assertNull(dto.audioUrl)
+    }
+
+    @Test
     fun `photo analysis with null designators decodes`() {
         val dto =
             json.decodeFromString<PhotoAnalysisResultOutput>(
@@ -129,5 +149,34 @@ class GeneratedDtoTest {
         assertEquals("4C10N", dto.analysis.components[0].marking)
         assertEquals(0.7, dto.analysis.confidence)
         assertNull(dto.modelId)
+    }
+
+    /** Real responses of the dev API (study visuals, suggestions, concept map, job progress). */
+    private fun fixture(name: String) = checkNotNull(javaClass.getResource("/contract/$name.json")).readText()
+
+    @Test
+    fun `visuals with typed study content decode`() {
+        val dto = json.decodeFromString<SchematicListOutput>(fixture("visuals"))
+        val components = dto.items.first { it.kind.value == "KEY_COMPONENTS" }.components
+        assertNotNull(components)
+        assertEquals("components.v1", components!!.schema.value)
+        assertNotNull(dto.items.first { it.kind.value == "MIND_MAP" }.mindMap)
+        assertNotNull(dto.items.first { it.kind.value == "DIAGNOSTIC_FLOW" }.diagnosticFlow)
+        assertNull(dto.items.first { it.kind.value == "POWER_TREE" }.timeline)
+    }
+
+    @Test
+    fun `suggestions, concept map and job progress decode`() {
+        assertEquals(
+            "READY",
+            json
+                .decodeFromString<LatestVisualSuggestionsOutput>(fixture("suggestions"))
+                .run
+                ?.status
+                ?.value,
+        )
+        val map = json.decodeFromString<ConceptMapOutput>(fixture("map"))
+        assertEquals(11, map.nodes.size)
+        assertEquals(1.0, json.decodeFromString<SessionDetailOutput>(fixture("session")).latestJob?.progress)
     }
 }

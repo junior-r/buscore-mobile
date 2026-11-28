@@ -2,6 +2,7 @@ package dev.juniorz.buscore.core.data.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.juniorz.buscore.core.domain.SettingsRepository
@@ -22,7 +23,15 @@ class DataStoreSettingsRepository(
         prefs.edit { it[THEME] = mode.name }
     }
 
+    override val permissionsIntroDone: Flow<Boolean> =
+        prefs.data.map { it[PERMISSIONS_INTRO] == true }.distinctUntilChanged()
+
+    override suspend fun setPermissionsIntroDone() {
+        prefs.edit { it[PERMISSIONS_INTRO] = true }
+    }
+
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
+        val PERMISSIONS_INTRO = booleanPreferencesKey("permissions_intro_done")
     }
 }

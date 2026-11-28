@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher icon foreground: the BrandMark chip (core:designsystem Components.kt) on its 32-unit grid,
+  scaled by 1.75 and centred (x' = 26 + 1.75x), inside the 66dp adaptive-icon safe zone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Die outline. -->
+    <path
+        android:pathData="M47.875,43.5h12.25a4.375,4.375 0,0 1,4.375 4.375v12.25a4.375,4.375 0,0 1,-4.375 4.375h-12.25a4.375,4.375 0,0 1,-4.375 -4.375v-12.25a4.375,4.375 0,0 1,4.375 -4.375z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <!-- Pins (traces to the board). -->
+    <path
+        android:pathData="M33,48.75h10.5M33,59.25h10.5M64.5,48.75h10.5M64.5,59.25h10.5M48.75,33v10.5M59.25,64.5v10.5"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFFFFFFF" />
+    <!-- Core dot. -->
+    <path
+        android:pathData="M54,54m-3.15,0a3.15,3.15 0,1 1,6.3 0a3.15,3.15 0,1 1,-6.3 0"
+        android:fillColor="#FFFFFFFF" />
+</vector>

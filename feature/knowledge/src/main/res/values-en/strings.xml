@@ -81,4 +81,19 @@
     <string name="match_keyword">Words</string>
     <string name="match_term">Exact term</string>
     <string name="match_title">Title</string>
+    <string name="ask_voice_idle">Ask with your voice</string>
+    <string name="ask_voice_hint">Tap the microphone and speak. I answer out loud.</string>
+    <string name="ask_listening">Listening…</string>
+    <string name="ask_listening_hint">I send your question when you pause. You can also tap to send.</string>
+    <string name="ask_send_voice">Send question</string>
+    <string name="ask_thinking">Searching your classes…</string>
+    <string name="ask_thinking_hint">Preparing the answer.</string>
+    <string name="ask_speaking">Answering</string>
+    <string name="ask_speaking_hint">Tap to stop the voice.</string>
+    <string name="ask_stop">Stop</string>
+    <string name="ask_device_stt">Server speech recognition is unavailable: I am listening with the phone\'s recognizer. Please repeat your question.</string>
+    <string name="ask_nothing_heard">I could not hear you. Try again a bit closer to the microphone.</string>
+    <string name="ask_no_recognizer">This phone has no speech recognition available. Type your question.</string>
+    <string name="ask_mic_denied">Allow the microphone to ask with your voice.</string>
+    <string name="ask_mic_busy">The microphone is busy (a recording in progress?). Try again in a moment.</string>
 </resources>

@@ -42,10 +42,15 @@ fun networkModule(
     single<SystemApi> { get<Retrofit>().create(SystemApi::class.java) }
     single<CatalogApi> { get<Retrofit>().create(CatalogApi::class.java) }
     single<SessionsApi> { get<Retrofit>().create(SessionsApi::class.java) }
+    single<VisualsApi> { get<Retrofit>().create(VisualsApi::class.java) }
     single<AudioJobsApi> { get<Retrofit>().create(AudioJobsApi::class.java) }
     single<KnowledgeApi> { get<Retrofit>().create(KnowledgeApi::class.java) }
     single<StudyApi> { get<Retrofit>().create(StudyApi::class.java) }
-    single<QaApi> { get<Retrofit>().create(QaApi::class.java) }
+    // Voice ask = speech recognition + grounded answer + TTS on the server: allow more than 60 s.
+    single<QaApi> {
+        val client = get<OkHttpClient>().newBuilder().readTimeout(120, TimeUnit.SECONDS).build()
+        retrofit(baseUrl, client, get()).create(QaApi::class.java)
+    }
     single<ApkApi> { get<Retrofit>().create(ApkApi::class.java) }
     // Photo analysis may take minutes (detailed analysis on the CLI): own read timeout.
     single<PhotosApi> {

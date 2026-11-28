@@ -14,18 +14,27 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-/** Top-level state: signed in or not, theme, and a pending "Share to BusCore" file. */
+/** Top-level state: signed in or not, theme, first-run permissions, and a pending "Share to BusCore" file. */
 class MainViewModel(
     auth: AuthRepository,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
     val auth: StateFlow<AuthState> = auth.state
 
     /** Appearance from "Cuenta"; null until DataStore answers, so the first frame never flips. */
     val themeMode: StateFlow<ThemeMode?> = settings.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** First-run permissions screen answered; null until DataStore answers. */
+    val permissionsIntroDone: StateFlow<Boolean?> =
+        settings.permissionsIntroDone.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun onPermissionsIntroDone() {
+        viewModelScope.launch { settings.setPermissionsIntroDone() }
+    }
 
     private val _sharedUri = MutableStateFlow<String?>(null)
     val sharedUri: StateFlow<String?> = _sharedUri.asStateFlow()

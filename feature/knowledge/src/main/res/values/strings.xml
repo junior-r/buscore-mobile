@@ -81,4 +81,19 @@
     <string name="match_keyword">Palabras</string>
     <string name="match_term">Término exacto</string>
     <string name="match_title">Título</string>
+    <string name="ask_voice_idle">Pregunta con tu voz</string>
+    <string name="ask_voice_hint">Toca el micrófono y habla. Te respondo en voz alta.</string>
+    <string name="ask_listening">Te escucho…</string>
+    <string name="ask_listening_hint">Cuando hagas una pausa envío tu pregunta. También puedes tocar para enviar.</string>
+    <string name="ask_send_voice">Enviar pregunta</string>
+    <string name="ask_thinking">Buscando en tus clases…</string>
+    <string name="ask_thinking_hint">Preparando la respuesta.</string>
+    <string name="ask_speaking">Respondiendo</string>
+    <string name="ask_speaking_hint">Toca para detener la voz.</string>
+    <string name="ask_stop">Detener</string>
+    <string name="ask_device_stt">El reconocimiento del servidor no está disponible: te escucho con el del teléfono. Repite tu pregunta.</string>
+    <string name="ask_nothing_heard">No te escuché bien. Intenta de nuevo, un poco más cerca del micrófono.</string>
+    <string name="ask_no_recognizer">Este teléfono no tiene reconocimiento de voz disponible. Escribe tu pregunta.</string>
+    <string name="ask_mic_denied">Permite el micrófono para preguntar con tu voz.</string>
+    <string name="ask_mic_busy">El micrófono está ocupado (¿una grabación en curso?). Inténtalo en un momento.</string>
 </resources>

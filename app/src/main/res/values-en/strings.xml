@@ -5,4 +5,18 @@
     <string name="tab_study">Review</string>
     <string name="tab_record">Record</string>
     <string name="tab_account">Account</string>
+    <string name="perm_title">Before you start</string>
+    <string name="perm_subtitle">BusCore uses these permissions. Grant them now so nothing interrupts you the first time you use each feature.</string>
+    <string name="perm_mic_title">Microphone</string>
+    <string name="perm_mic_reason">Record your classes and ask questions with your voice.</string>
+    <string name="perm_camera_title">Camera</string>
+    <string name="perm_camera_reason">Photograph boards and components to analyze them.</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_reason">See recording and upload progress while the app is in the background.</string>
+    <string name="perm_install_title">Install updates</string>
+    <string name="perm_install_reason">Install new BusCore versions from the private portal.</string>
+    <string name="perm_install_action">Tap to turn it on in Settings</string>
+    <string name="perm_allow">Allow and continue</string>
+    <string name="perm_later">Not now</string>
+    <string name="perm_footer">You can change them anytime in the phone settings. Audio and photos are only sent to your BusCore server.</string>
 </resources>
