@@ -7,14 +7,19 @@ import dev.juniorz.buscore.core.network.generated.model.CategoryListOutput
 import dev.juniorz.buscore.core.network.generated.model.CategoryOutput
 import dev.juniorz.buscore.core.network.generated.model.ConceptDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.ConceptListOutput
+import dev.juniorz.buscore.core.network.generated.model.ConceptMapOutput
 import dev.juniorz.buscore.core.network.generated.model.CreateCategoryRequest
 import dev.juniorz.buscore.core.network.generated.model.CreateTopicRequest
 import dev.juniorz.buscore.core.network.generated.model.CurrentUserOutput
+import dev.juniorz.buscore.core.network.generated.model.LatestVisualSuggestionsOutput
 import dev.juniorz.buscore.core.network.generated.model.PhotoAnalysisResultOutput
 import dev.juniorz.buscore.core.network.generated.model.QaResultOutput
 import dev.juniorz.buscore.core.network.generated.model.RefreshRequest
 import dev.juniorz.buscore.core.network.generated.model.ReorderAssetsRequest
+import dev.juniorz.buscore.core.network.generated.model.RequestSchematic
 import dev.juniorz.buscore.core.network.generated.model.ReviewResultOutput
+import dev.juniorz.buscore.core.network.generated.model.SchematicListOutput
+import dev.juniorz.buscore.core.network.generated.model.SchematicOutput
 import dev.juniorz.buscore.core.network.generated.model.SearchResultOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionDetailOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionOutput
@@ -27,6 +32,8 @@ import dev.juniorz.buscore.core.network.generated.model.SubmitReviews
 import dev.juniorz.buscore.core.network.generated.model.TopicListOutput
 import dev.juniorz.buscore.core.network.generated.model.TopicOutput
 import dev.juniorz.buscore.core.network.generated.model.TranscriptOutput
+import dev.juniorz.buscore.core.network.generated.model.VisualSuggestionRunOutput
+import dev.juniorz.buscore.core.network.generated.model.VoiceAnswerOutput
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -115,6 +122,35 @@ interface SessionsApi {
     ): Response<Unit>
 }
 
+/** Diagrams, study visuals, AI suggestions and the concept map of a class. */
+interface VisualsApi {
+    @GET("api/v1/sessions/{id}/schematics")
+    suspend fun visuals(
+        @Path("id") id: String,
+    ): SchematicListOutput
+
+    @POST("api/v1/sessions/{id}/schematics")
+    suspend fun request(
+        @Path("id") id: String,
+        @Body body: RequestSchematic,
+    ): SchematicOutput
+
+    @GET("api/v1/sessions/{id}/visual-suggestions")
+    suspend fun suggestions(
+        @Path("id") id: String,
+    ): LatestVisualSuggestionsOutput
+
+    @POST("api/v1/sessions/{id}/visual-suggestions")
+    suspend fun suggest(
+        @Path("id") id: String,
+    ): VisualSuggestionRunOutput
+
+    @GET("api/v1/sessions/{id}/concept-map")
+    suspend fun conceptMap(
+        @Path("id") id: String,
+    ): ConceptMapOutput
+}
+
 /** Hybrid search and concepts (already filtered by the caller's grants on the server). */
 interface KnowledgeApi {
     @GET("api/v1/search")
@@ -152,6 +188,12 @@ interface QaApi {
     suspend fun ask(
         @Body body: AskQuestion,
     ): QaResultOutput
+
+    /** Raw audio body; its media type is the clip's Content-Type (audio/ogg, audio/mp4…). */
+    @POST("api/v1/voice/ask")
+    suspend fun voiceAsk(
+        @Body clip: RequestBody,
+    ): VoiceAnswerOutput
 
     @POST("api/v1/voice/speak")
     suspend fun speak(

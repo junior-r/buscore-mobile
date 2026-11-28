@@ -46,3 +46,9 @@ data class GroundedAnswer(
     val excerpts: List<AnswerCitation>,
     val degradedReason: String?,
 )
+
+/** Answer to a spoken question: what the server heard plus the grounded answer. */
+data class VoiceAnswer(
+    val transcript: String,
+    val answer: GroundedAnswer,
+)

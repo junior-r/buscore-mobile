@@ -8,4 +8,9 @@ interface SettingsRepository {
     val themeMode: Flow<ThemeMode>
 
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** True once the first-run permissions screen was answered (granted or skipped). */
+    val permissionsIntroDone: Flow<Boolean>
+
+    suspend fun setPermissionsIntroDone()
 }

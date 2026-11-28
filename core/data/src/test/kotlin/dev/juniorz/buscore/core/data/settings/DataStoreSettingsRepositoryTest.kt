@@ -22,4 +22,14 @@ class DataStoreSettingsRepositoryTest {
             repo.setThemeMode(ThemeMode.DARK)
             assertEquals(ThemeMode.DARK, repo.themeMode.first())
         }
+
+    @Test
+    fun `permissions intro is pending until answered`() =
+        runTest {
+            val prefs = PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "settings.preferences_pb") }
+            val repo = DataStoreSettingsRepository(prefs)
+            assertEquals(false, repo.permissionsIntroDone.first())
+            repo.setPermissionsIntroDone()
+            assertEquals(true, repo.permissionsIntroDone.first())
+        }
 }

@@ -19,6 +19,7 @@ import dev.juniorz.buscore.core.data.study.AskRepositoryImpl
 import dev.juniorz.buscore.core.data.study.StudyRepositoryImpl
 import dev.juniorz.buscore.core.data.update.PackageInstallerApkInstaller
 import dev.juniorz.buscore.core.data.update.UpdateRepositoryImpl
+import dev.juniorz.buscore.core.data.visuals.VisualsRepositoryImpl
 import dev.juniorz.buscore.core.database.BusCoreDatabase
 import dev.juniorz.buscore.core.domain.ApkInstaller
 import dev.juniorz.buscore.core.domain.AskRepository
@@ -32,6 +33,7 @@ import dev.juniorz.buscore.core.domain.SettingsRepository
 import dev.juniorz.buscore.core.domain.StudyRepository
 import dev.juniorz.buscore.core.domain.SystemRepository
 import dev.juniorz.buscore.core.domain.UpdateRepository
+import dev.juniorz.buscore.core.domain.VisualsRepository
 import dev.juniorz.buscore.core.network.AuthApi
 import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttpClient
@@ -62,6 +64,7 @@ fun dataModule(
     } bind AuthRepository::class
     single<LibraryRepository> { LibraryRepositoryImpl(get(), get(), get(), get(), baseUrl, Dispatchers.IO) }
     single<KnowledgeRepository> { KnowledgeRepositoryImpl(get(), get(), Dispatchers.IO) }
+    single<VisualsRepository> { VisualsRepositoryImpl(get(), Dispatchers.IO) }
     single<StudyRepository> { StudyRepositoryImpl(get(), get(), get(), Dispatchers.IO) }
     single<PhotoImporter> { MediaStorePhotoImporter(androidContext().contentResolver, Dispatchers.IO) }
     single<PhotoRepository> {

@@ -1,0 +1,716 @@
+{
+ "items": [
+  {
+   "id": "01a21b28-5cca-7f1e-bbf3-b1c2422eae3a",
+   "sessionId": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+   "kind": "KEY_COMPONENTS",
+   "status": "READY",
+   "statusReason": null,
+   "title": "Demo: fases del VRM y MOSFETs",
+   "focus": null,
+   "graph": null,
+   "mindMap": null,
+   "diagnosticFlow": null,
+   "timeline": null,
+   "components": {
+    "schema": "components.v1",
+    "title": "Demo: fases del VRM y MOSFETs",
+    "components": [
+     {
+      "name": "MOSFET del lado alto",
+      "symbol": "MOSFET_N",
+      "partNumber": null,
+      "role": "Conmuta para cargar la bobina de salida con corriente en cada fase del VRM.",
+      "whyCritical": "Si está en corto, pone doce voltios directo en la CPU. Es el primer sospechoso si la línea de 12 V da baja resistencia a tierra.",
+      "typicalValues": "Línea de 12 V con menos de diez ohmios a tierra: sospechar del MOSFET.",
+      "failureSymptoms": "En corto, pone doce voltios directo en la CPU.",
+      "howToTest": "Medir resistencia a tierra de la línea de doce voltios antes de energizar.",
+      "evidence": {
+       "segmentFrom": 8,
+       "segmentTo": 10,
+       "quote": "Un MOSFET en corto del lado alto pone doce voltios directo en la CPU."
+      },
+      "startMs": 40000
+     },
+     {
+      "name": "MOSFET del lado bajo",
+      "symbol": "MOSFET_N",
+      "partNumber": null,
+      "role": "Segundo MOSFET de cada fase. Su diodo de cuerpo conduce durante el tiempo muerto.",
+      "whyCritical": "Forma la pareja de conmutación de la fase junto con el lado alto. Hay que entender el tiempo muerto para interpretar la conducción.",
+      "typicalValues": null,
+      "failureSymptoms": null,
+      "howToTest": null,
+      "evidence": {
+       "segmentFrom": 4,
+       "segmentTo": 4,
+       "quote": "Ojo con el tiempo muerto: ahí conduce el díodo de cuerpo del lado bajo."
+      },
+      "startMs": 20000
+     },
+     {
+      "name": "Controlador PWM",
+      "symbol": "IC",
+      "partNumber": null,
+      "role": "Decide cuánto tiempo conduce cada MOSFET de las fases.",
+      "whyCritical": "Controla la conmutación de todas las fases y por tanto la generación del VCORE.",
+      "typicalValues": null,
+      "failureSymptoms": null,
+      "howToTest": null,
+      "evidence": {
+       "segmentFrom": 2,
+       "segmentTo": 2,
+       "quote": "El controlador PWM decide cuánto tiempo conduce cada MOSFET."
+      },
+      "startMs": 10000
+     },
+     {
+      "name": "Bobina de salida",
+      "symbol": "INDUCTOR",
+      "partNumber": null,
+      "role": "Se carga con corriente cuando el lado alto conmuta. Después de la bobina y los capacitores sale el VCORE.",
+      "whyCritical": "Es el paso entre el nodo de conmutación y la salida VCORE.",
+      "typicalValues": null,
+      "failureSymptoms": null,
+      "howToTest": null,
+      "evidence": {
+       "segmentFrom": 3,
+       "segmentTo": 3,
+       "quote": "Cuando el lado alto conmuta, la corriente carga la bobina de salida."
+      },
+      "startMs": 15000
+     },
+     {
+      "name": "Nodo de conmutación (switch node)",
+      "symbol": "OTHER",
+      "partNumber": null,
+      "role": "Punto entre los MOSFET donde se mide la conmutación de la fase.",
+      "whyCritical": "Sirve como punto de medición para verificar que la fase conmuta.",
+      "typicalValues": null,
+      "failureSymptoms": null,
+      "howToTest": "Medir en el nodo de conmutación: se debe ver una onda cuadrada.",
+      "evidence": {
+       "segmentFrom": 5,
+       "segmentTo": 5,
+       "quote": "Si medimos en el nodo de conmutación vamos a ver una onda cuadrada."
+      },
+      "startMs": 25000
+     }
+    ]
+   },
+   "mermaid": null,
+   "dot": null,
+   "wavedrom": null,
+   "retryAt": null,
+   "createdAt": "2026-11-27T03:59:19.757Z",
+   "updatedAt": "2026-11-27T03:59:34.895Z"
+  },
+  {
+   "id": "01a21b28-4fe6-75dd-9545-7caf714bff4e",
+   "sessionId": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+   "kind": "DIAGNOSTIC_FLOW",
+   "status": "READY",
+   "statusReason": null,
+   "title": "Resistencia a tierra en la línea de 12 V y MOSFET en corto",
+   "focus": "Resistencia a tierra en la línea de 12 V y MOSFET en corto",
+   "graph": null,
+   "mindMap": null,
+   "diagnosticFlow": {
+    "schema": "diagflow.v1",
+    "title": "Resistencia a tierra en la línea de 12 V y MOSFET en corto",
+    "symptom": "Posible MOSFET del lado alto en corto en el VRM (12 V directo al VCORE)",
+    "steps": [
+     {
+      "id": "medir_resistencia",
+      "type": "ACTION",
+      "text": "Antes de energizar la placa, medir la resistencia a tierra de la línea de 12 V del VRM.",
+      "measure": "Medir resistencia a tierra en la línea de 12 V",
+      "expected": null,
+      "yes": null,
+      "no": null,
+      "next": "revisar_valor",
+      "segment": 9
+     },
+     {
+      "id": "revisar_valor",
+      "type": "CHECK",
+      "text": "¿La línea de 12 V da menos de 10 ohmios a tierra?",
+      "measure": "Resistencia a tierra de la línea de 12 V",
+      "expected": "Menos de 10 Ω es sospechoso",
+      "yes": "sospecha_mosfet",
+      "no": "sin_corto",
+      "next": null,
+      "segment": 10
+     },
+     {
+      "id": "sospecha_mosfet",
+      "type": "RESULT",
+      "text": "Sospechar del MOSFET del lado alto en corto: pondría 12 V directo en la CPU. No energizar hasta revisarlo.",
+      "measure": null,
+      "expected": null,
+      "yes": null,
+      "no": null,
+      "next": null,
+      "segment": 8
+     },
+     {
+      "id": "sin_corto",
+      "type": "RESULT",
+      "text": "No hay indicio de MOSFET en corto por la línea de 12 V; la medición no apunta a esta falla.",
+      "measure": null,
+      "expected": null,
+      "yes": null,
+      "no": null,
+      "next": null,
+      "segment": 10
+     }
+    ]
+   },
+   "timeline": null,
+   "components": null,
+   "mermaid": "flowchart TD\n  symptom([\"Posible MOSFET del lado alto en corto en el VRM 12 V directo al VCORE\"])\n  symptom --> medir_resistencia\n  medir_resistencia[\"Antes de energizar la placa, medir la resistencia a tierra de la línea de 12 V del VRM.<br/>Medir resistencia a tierra en la línea de 12 V\"]\n  revisar_valor{\"¿La línea de 12 V da menos de 10 ohmios a tierra?<br/>Resistencia a tierra de la línea de 12 V<br/>Esperado Menos de 10 Ω es sospechoso\"}\n  sospecha_mosfet([\"Sospechar del MOSFET del lado alto en corto pondría 12 V directo en la CPU. No energizar hasta revisarlo.\"])\n  sin_corto([\"No hay indicio de MOSFET en corto por la línea de 12 V la medición no apunta a esta falla.\"])\n  medir_resistencia --> revisar_valor\n  revisar_valor -->|Sí| sospecha_mosfet\n  revisar_valor -->|No| sin_corto\n  classDef check fill:#fff7e6,stroke:#d97706\n  classDef result fill:#ecfdf5,stroke:#059669\n  class revisar_valor check\n  class sospecha_mosfet,sin_corto result\n",
+   "dot": null,
+   "wavedrom": null,
+   "retryAt": null,
+   "createdAt": "2026-11-27T03:59:16.455Z",
+   "updatedAt": "2026-11-27T03:59:26.725Z"
+  },
+  {
+   "id": "01a21b27-a002-7b61-bfca-21439f46c07a",
+   "sessionId": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+   "kind": "MIND_MAP",
+   "status": "READY",
+   "statusReason": null,
+   "title": "Fases del VRM y MOSFETs",
+   "focus": null,
+   "graph": null,
+   "mindMap": {
+    "schema": "mindmap.v1",
+    "title": "Fases del VRM y MOSFETs",
+    "root": "VRM: regulador de voltaje de la CPU",
+    "branches": [
+     {
+      "label": "Fase del VRM",
+      "children": [
+       {
+        "label": "Dos MOSFET por fase",
+        "children": [
+         {
+          "label": "High-side MOSFET (lado alto)"
+         },
+         {
+          "label": "Low-side MOSFET (lado bajo)"
+         }
+        ]
+       },
+       {
+        "label": "Controlador PWM",
+        "children": [
+         {
+          "label": "Decide tiempo de conducción"
+         },
+         {
+          "label": "Controla cada MOSFET"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Funcionamiento",
+      "children": [
+       {
+        "label": "Lado alto conmuta",
+        "children": [
+         {
+          "label": "Corriente carga la bobina de salida"
+         }
+        ]
+       },
+       {
+        "label": "Tiempo muerto (dead time)",
+        "children": [
+         {
+          "label": "Conduce diodo de cuerpo del lado bajo"
+         }
+        ]
+       },
+       {
+        "label": "Nodo de conmutación",
+        "children": [
+         {
+          "label": "Se ve onda cuadrada"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Salida VCORE",
+      "children": [
+       {
+        "label": "Después de bobina y capacitores",
+        "children": []
+       },
+       {
+        "label": "Valor en esta placa",
+        "children": [
+         {
+          "label": "Ronda 1.2 voltios en reposo"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Diagnóstico de fallas",
+      "children": [
+       {
+        "label": "MOSFET lado alto en corto",
+        "children": [
+         {
+          "label": "Pone 12 V directo en la CPU"
+         }
+        ]
+       },
+       {
+        "label": "Medir resistencia a tierra",
+        "children": [
+         {
+          "label": "Siempre antes de energizar"
+         },
+         {
+          "label": "Línea de 12 V menor a 10 ohmios"
+         },
+         {
+          "label": "Sospechar del MOSFET"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "label": "Próxima clase",
+      "children": [
+       {
+        "label": "Secuencia de encendido",
+        "children": []
+       },
+       {
+        "label": "Señal PWRGOOD",
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "diagnosticFlow": null,
+   "timeline": null,
+   "components": null,
+   "mermaid": "mindmap\n  root((VRM regulador de voltaje de la CPU))\n    n1[Fase del VRM]\n      n2(Dos MOSFET por fase)\n        n3[High-side MOSFET lado alto]\n        n4[Low-side MOSFET lado bajo]\n      n5(Controlador PWM)\n        n6[Decide tiempo de conducción]\n        n7[Controla cada MOSFET]\n    n8[Funcionamiento]\n      n9(Lado alto conmuta)\n        n10[Corriente carga la bobina de salida]\n      n11(Tiempo muerto dead time)\n        n12[Conduce diodo de cuerpo del lado bajo]\n      n13(Nodo de conmutación)\n        n14[Se ve onda cuadrada]\n    n15[Salida VCORE]\n      n16(Después de bobina y capacitores)\n      n17(Valor en esta placa)\n        n18[Ronda 1.2 voltios en reposo]\n    n19[Diagnóstico de fallas]\n      n20(MOSFET lado alto en corto)\n        n21[Pone 12 V directo en la CPU]\n      n22(Medir resistencia a tierra)\n        n23[Siempre antes de energizar]\n        n24[Línea de 12 V menor a 10 ohmios]\n        n25[Sospechar del MOSFET]\n    n26[Próxima clase]\n      n27(Secuencia de encendido)\n      n28(Señal PWRGOOD)\n",
+   "dot": null,
+   "wavedrom": null,
+   "retryAt": null,
+   "createdAt": "2026-11-27T03:58:31.427Z",
+   "updatedAt": "2026-11-27T03:58:40.796Z"
+  },
+  {
+   "id": "01a20b49-e60e-7ddf-8633-ae07f925865a",
+   "sessionId": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+   "kind": "STAGE_TOPOLOGY",
+   "status": "READY",
+   "statusReason": null,
+   "title": "Fase del VRM: MOSFETs, bobina y VCORE",
+   "focus": null,
+   "graph": {
+    "schema": "bsg.v1",
+    "kind": "STAGE_TOPOLOGY",
+    "title": "Fase del VRM: MOSFETs, bobina y VCORE",
+    "nodes": [
+     {
+      "id": "vrm_phase",
+      "label": "VRM phase",
+      "type": "BLOCK",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "VRM phase"
+     },
+     {
+      "id": "pwm_controller",
+      "label": "PWM controller",
+      "type": "IC",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "PWM controller"
+     },
+     {
+      "id": "high_side_mosfet",
+      "label": "High-side MOSFET",
+      "type": "COMPONENT",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "High-side MOSFET"
+     },
+     {
+      "id": "low_side_mosfet",
+      "label": "Low-side MOSFET",
+      "type": "COMPONENT",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "Low-side MOSFET"
+     },
+     {
+      "id": "switch_node",
+      "label": "Switch node (onda cuadrada)",
+      "type": "SIGNAL",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "Switch node"
+     },
+     {
+      "id": "output_inductor",
+      "label": "Output inductor",
+      "type": "COMPONENT",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "Output inductor"
+     },
+     {
+      "id": "output_caps",
+      "label": "Capacitores de salida",
+      "type": "COMPONENT",
+      "level": 1,
+      "voltage": null,
+      "conceptName": null
+     },
+     {
+      "id": "vcore",
+      "label": "VCORE",
+      "type": "RAIL",
+      "level": 0,
+      "voltage": "1.2 V",
+      "conceptName": "VCORE"
+     },
+     {
+      "id": "rail_12v",
+      "label": "Línea de 12 V",
+      "type": "RAIL",
+      "level": 1,
+      "voltage": "12 V",
+      "conceptName": null
+     },
+     {
+      "id": "dead_time",
+      "label": "Dead time (diodo de cuerpo del lado bajo)",
+      "type": "SIGNAL",
+      "level": 2,
+      "voltage": null,
+      "conceptName": "Dead time"
+     },
+     {
+      "id": "shorted_hs",
+      "label": "Shorted high-side MOSFET",
+      "type": "COMPONENT",
+      "level": 2,
+      "voltage": null,
+      "conceptName": "Shorted high-side MOSFET"
+     },
+     {
+      "id": "res_check",
+      "label": "Resistance to ground check (<10 Ω = sospecha)",
+      "type": "COMPONENT",
+      "level": 2,
+      "voltage": null,
+      "conceptName": "Resistance to ground check"
+     }
+    ],
+    "edges": [
+     {
+      "from": "high_side_mosfet",
+      "to": "vrm_phase",
+      "type": "PART_OF",
+      "label": null
+     },
+     {
+      "from": "low_side_mosfet",
+      "to": "vrm_phase",
+      "type": "PART_OF",
+      "label": null
+     },
+     {
+      "from": "pwm_controller",
+      "to": "high_side_mosfet",
+      "type": "ENABLES",
+      "label": "controla conducción"
+     },
+     {
+      "from": "pwm_controller",
+      "to": "low_side_mosfet",
+      "type": "ENABLES",
+      "label": "controla conducción"
+     },
+     {
+      "from": "high_side_mosfet",
+      "to": "switch_node",
+      "type": "SIGNAL",
+      "label": null
+     },
+     {
+      "from": "low_side_mosfet",
+      "to": "switch_node",
+      "type": "SIGNAL",
+      "label": null
+     },
+     {
+      "from": "switch_node",
+      "to": "output_inductor",
+      "type": "POWERS",
+      "label": "carga la bobina"
+     },
+     {
+      "from": "output_inductor",
+      "to": "output_caps",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "output_caps",
+      "to": "vcore",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "rail_12v",
+      "to": "high_side_mosfet",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "dead_time",
+      "to": "low_side_mosfet",
+      "type": "SIGNAL",
+      "label": "conduce diodo de cuerpo"
+     },
+     {
+      "from": "shorted_hs",
+      "to": "vcore",
+      "type": "POWERS",
+      "label": "12 V a la CPU"
+     },
+     {
+      "from": "res_check",
+      "to": "rail_12v",
+      "type": "FEEDS",
+      "label": "mide antes de energizar"
+     }
+    ],
+    "sequence": [],
+    "sources": [
+     {
+      "segmentFrom": 0,
+      "segmentTo": 10
+     }
+    ]
+   },
+   "mindMap": null,
+   "diagnosticFlow": null,
+   "timeline": null,
+   "components": null,
+   "mermaid": "flowchart LR\n  subgraph level_0[\"Nivel 0\"]\n    vrm_phase[\"VRM phase\"]\n    pwm_controller[\"PWM controller\"]\n    high_side_mosfet(\"High-side MOSFET\")\n    low_side_mosfet(\"Low-side MOSFET\")\n    switch_node>\"Switch node (onda cuadrada)\"]\n    output_inductor(\"Output inductor\")\n    vcore([\"VCORE (1.2 V)\"])\n  end\n  subgraph level_1[\"Nivel 1\"]\n    output_caps(\"Capacitores de salida\")\n    rail_12v([\"Línea de 12 V (12 V)\"])\n  end\n  subgraph level_2[\"Nivel 2\"]\n    dead_time>\"Dead time (diodo de cuerpo del lado bajo)\"]\n    shorted_hs(\"Shorted high-side MOSFET\")\n    res_check(\"Resistance to ground check ( 10 Ω = sospecha)\")\n  end\n  high_side_mosfet --- vrm_phase\n  low_side_mosfet --- vrm_phase\n  pwm_controller -->|\"controla conducción\"| high_side_mosfet\n  pwm_controller -->|\"controla conducción\"| low_side_mosfet\n  high_side_mosfet -.-> switch_node\n  low_side_mosfet -.-> switch_node\n  switch_node ==>|\"carga la bobina\"| output_inductor\n  output_inductor ==> output_caps\n  output_caps ==> vcore\n  rail_12v ==> high_side_mosfet\n  dead_time -.->|\"conduce diodo de cuerpo\"| low_side_mosfet\n  shorted_hs ==>|\"12 V a la CPU\"| vcore\n  res_check -->|\"mide antes de energizar\"| rail_12v\n",
+   "dot": "digraph \"Fase del VRM: MOSFETs, bobina y VCORE\" {\n  rankdir=LR;\n  node [shape=box, style=rounded, fontname=\"Helvetica\"];\n  vrm_phase [label=\"VRM phase\", shape=box];\n  pwm_controller [label=\"PWM controller\", shape=box];\n  high_side_mosfet [label=\"High-side MOSFET\", shape=box];\n  low_side_mosfet [label=\"Low-side MOSFET\", shape=box];\n  switch_node [label=\"Switch node (onda cuadrada)\", shape=cds];\n  output_inductor [label=\"Output inductor\", shape=box];\n  output_caps [label=\"Capacitores de salida\", shape=box];\n  vcore [label=\"VCORE\\n1.2 V\", shape=ellipse];\n  rail_12v [label=\"Línea de 12 V\\n12 V\", shape=ellipse];\n  dead_time [label=\"Dead time (diodo de cuerpo del lado bajo)\", shape=cds];\n  shorted_hs [label=\"Shorted high-side MOSFET\", shape=box];\n  res_check [label=\"Resistance to ground check (<10 Ω = sospecha)\", shape=box];\n  high_side_mosfet -> vrm_phase [label=\"part_of\"];\n  low_side_mosfet -> vrm_phase [label=\"part_of\"];\n  pwm_controller -> high_side_mosfet [label=\"controla conducción\"];\n  pwm_controller -> low_side_mosfet [label=\"controla conducción\"];\n  high_side_mosfet -> switch_node [label=\"signal\", style=dashed];\n  low_side_mosfet -> switch_node [label=\"signal\", style=dashed];\n  switch_node -> output_inductor [label=\"carga la bobina\", penwidth=2];\n  output_inductor -> output_caps [label=\"powers\", penwidth=2];\n  output_caps -> vcore [label=\"powers\", penwidth=2];\n  rail_12v -> high_side_mosfet [label=\"powers\", penwidth=2];\n  dead_time -> low_side_mosfet [label=\"conduce diodo de cuerpo\", style=dashed];\n  shorted_hs -> vcore [label=\"12 V a la CPU\", penwidth=2];\n  res_check -> rail_12v [label=\"mide antes de energizar\"];\n}\n",
+   "wavedrom": null,
+   "retryAt": null,
+   "createdAt": "2026-11-24T02:02:02.127Z",
+   "updatedAt": "2026-11-24T02:02:20.367Z"
+  },
+  {
+   "id": "01a20b49-e5e3-7d41-b011-0b2b050767c9",
+   "sessionId": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+   "kind": "POWER_TREE",
+   "status": "READY",
+   "statusReason": null,
+   "title": "VRM: árbol de potencia hacia VCORE",
+   "focus": null,
+   "graph": {
+    "schema": "bsg.v1",
+    "kind": "POWER_TREE",
+    "title": "VRM: árbol de potencia hacia VCORE",
+    "nodes": [
+     {
+      "id": "rail_12v",
+      "label": "Línea de 12 V",
+      "type": "RAIL",
+      "level": 0,
+      "voltage": "12 V",
+      "conceptName": null
+     },
+     {
+      "id": "vrm",
+      "label": "VRM",
+      "type": "BLOCK",
+      "level": 0,
+      "voltage": null,
+      "conceptName": "VRM"
+     },
+     {
+      "id": "vrm_phase",
+      "label": "Fase del VRM",
+      "type": "STAGE",
+      "level": 1,
+      "voltage": null,
+      "conceptName": "VRM phase"
+     },
+     {
+      "id": "pwm_controller",
+      "label": "Controlador PWM",
+      "type": "IC",
+      "level": 1,
+      "voltage": null,
+      "conceptName": "PWM controller"
+     },
+     {
+      "id": "high_side",
+      "label": "MOSFET lado alto",
+      "type": "COMPONENT",
+      "level": 1,
+      "voltage": null,
+      "conceptName": "High-side MOSFET"
+     },
+     {
+      "id": "low_side",
+      "label": "MOSFET lado bajo",
+      "type": "COMPONENT",
+      "level": 1,
+      "voltage": null,
+      "conceptName": "Low-side MOSFET"
+     },
+     {
+      "id": "switch_node",
+      "label": "Nodo de conmutación",
+      "type": "SIGNAL",
+      "level": 1,
+      "voltage": null,
+      "conceptName": "Switch node"
+     },
+     {
+      "id": "output_inductor",
+      "label": "Bobina de salida",
+      "type": "COMPONENT",
+      "level": 1,
+      "voltage": null,
+      "conceptName": "Output inductor"
+     },
+     {
+      "id": "output_caps",
+      "label": "Capacitores de salida",
+      "type": "COMPONENT",
+      "level": 1,
+      "voltage": null,
+      "conceptName": null
+     },
+     {
+      "id": "vcore",
+      "label": "VCORE",
+      "type": "RAIL",
+      "level": 0,
+      "voltage": "1.2 V",
+      "conceptName": "VCORE"
+     },
+     {
+      "id": "cpu",
+      "label": "CPU",
+      "type": "BLOCK",
+      "level": 0,
+      "voltage": null,
+      "conceptName": null
+     }
+    ],
+    "edges": [
+     {
+      "from": "rail_12v",
+      "to": "vrm",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "vrm_phase",
+      "to": "vrm",
+      "type": "PART_OF",
+      "label": null
+     },
+     {
+      "from": "rail_12v",
+      "to": "high_side",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "pwm_controller",
+      "to": "high_side",
+      "type": "ENABLES",
+      "label": null
+     },
+     {
+      "from": "pwm_controller",
+      "to": "low_side",
+      "type": "ENABLES",
+      "label": null
+     },
+     {
+      "from": "high_side",
+      "to": "switch_node",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "low_side",
+      "to": "switch_node",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "switch_node",
+      "to": "output_inductor",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "output_inductor",
+      "to": "output_caps",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "output_caps",
+      "to": "vcore",
+      "type": "POWERS",
+      "label": null
+     },
+     {
+      "from": "vcore",
+      "to": "cpu",
+      "type": "POWERS",
+      "label": null
+     }
+    ],
+    "sequence": [],
+    "sources": [
+     {
+      "segmentFrom": 0,
+      "segmentTo": 10
+     }
+    ]
+   },
+   "mindMap": null,
+   "diagnosticFlow": null,
+   "timeline": null,
+   "components": null,
+   "mermaid": "flowchart LR\n  subgraph level_0[\"Nivel 0\"]\n    rail_12v([\"Línea de 12 V (12 V)\"])\n    vrm[\"VRM\"]\n    vcore([\"VCORE (1.2 V)\"])\n    cpu[\"CPU\"]\n  end\n  subgraph level_1[\"Nivel 1\"]\n    vrm_phase[[\"Fase del VRM\"]]\n    pwm_controller[\"Controlador PWM\"]\n    high_side(\"MOSFET lado alto\")\n    low_side(\"MOSFET lado bajo\")\n    switch_node>\"Nodo de conmutación\"]\n    output_inductor(\"Bobina de salida\")\n    output_caps(\"Capacitores de salida\")\n  end\n  rail_12v ==> vrm\n  vrm_phase --- vrm\n  rail_12v ==> high_side\n  pwm_controller --> high_side\n  pwm_controller --> low_side\n  high_side ==> switch_node\n  low_side ==> switch_node\n  switch_node ==> output_inductor\n  output_inductor ==> output_caps\n  output_caps ==> vcore\n  vcore ==> cpu\n",
+   "dot": "digraph \"VRM: árbol de potencia hacia VCORE\" {\n  rankdir=LR;\n  node [shape=box, style=rounded, fontname=\"Helvetica\"];\n  rail_12v [label=\"Línea de 12 V\\n12 V\", shape=ellipse];\n  vrm [label=\"VRM\", shape=box];\n  vrm_phase [label=\"Fase del VRM\", shape=box];\n  pwm_controller [label=\"Controlador PWM\", shape=box];\n  high_side [label=\"MOSFET lado alto\", shape=box];\n  low_side [label=\"MOSFET lado bajo\", shape=box];\n  switch_node [label=\"Nodo de conmutación\", shape=cds];\n  output_inductor [label=\"Bobina de salida\", shape=box];\n  output_caps [label=\"Capacitores de salida\", shape=box];\n  vcore [label=\"VCORE\\n1.2 V\", shape=ellipse];\n  cpu [label=\"CPU\", shape=box];\n  rail_12v -> vrm [label=\"powers\", penwidth=2];\n  vrm_phase -> vrm [label=\"part_of\"];\n  rail_12v -> high_side [label=\"powers\", penwidth=2];\n  pwm_controller -> high_side [label=\"enables\"];\n  pwm_controller -> low_side [label=\"enables\"];\n  high_side -> switch_node [label=\"powers\", penwidth=2];\n  low_side -> switch_node [label=\"powers\", penwidth=2];\n  switch_node -> output_inductor [label=\"powers\", penwidth=2];\n  output_inductor -> output_caps [label=\"powers\", penwidth=2];\n  output_caps -> vcore [label=\"powers\", penwidth=2];\n  vcore -> cpu [label=\"powers\", penwidth=2];\n}\n",
+   "wavedrom": null,
+   "retryAt": null,
+   "createdAt": "2026-11-24T02:02:02.085Z",
+   "updatedAt": "2026-11-24T02:02:11.799Z"
+  }
+ ]
+}

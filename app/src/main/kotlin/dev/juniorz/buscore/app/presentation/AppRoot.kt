@@ -26,14 +26,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -66,22 +65,20 @@ import dev.juniorz.buscore.feature.study.navigation.StudyDestination
 import dev.juniorz.buscore.feature.study.navigation.studyScreen
 import dev.juniorz.buscore.feature.update.presentation.UpdateGate
 import org.koin.compose.koinInject
-import kotlin.reflect.KClass
 
 private data class Tab(
     @param:StringRes val label: Int,
     val route: Any,
-    val routeClass: KClass<*>,
     val icon: ImageVector,
 )
 
 private val tabs =
     listOf(
-        Tab(R.string.tab_library, LibraryDestination, LibraryDestination::class, BcIcons.Library),
-        Tab(R.string.tab_search, SearchDestination, SearchDestination::class, BcIcons.Search),
-        Tab(R.string.tab_study, StudyDestination, StudyDestination::class, BcIcons.Study),
-        Tab(R.string.tab_record, RecordDestination, RecordDestination::class, BcIcons.Mic),
-        Tab(R.string.tab_account, HomeDestination, HomeDestination::class, BcIcons.Account),
+        Tab(R.string.tab_library, LibraryDestination, BcIcons.Library),
+        Tab(R.string.tab_search, SearchDestination, BcIcons.Search),
+        Tab(R.string.tab_study, StudyDestination, BcIcons.Study),
+        Tab(R.string.tab_record, RecordDestination, BcIcons.Mic),
+        Tab(R.string.tab_account, HomeDestination, BcIcons.Account),
     )
 
 private val BOTTOM_BAR_HEIGHT = 88.dp
@@ -91,18 +88,19 @@ private const val EXIT_MS = 160
 @Composable
 fun AppRoot(viewModel: MainViewModel) {
     val auth by viewModel.auth.collectAsStateWithLifecycle()
-    // One themed surface under everything, so text and icons default to the theme's ink colour.
+    val introDone by viewModel.permissionsIntroDone.collectAsStateWithLifecycle()
     val messages = koinInject<UserMessages>()
     // One themed surface under everything, so text and icons default to the theme's ink colour.
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize()) {
-            when (auth) {
-                AuthState.Loading ->
+            when {
+                introDone == false -> PermissionsIntro(onDone = viewModel::onPermissionsIntroDone)
+                introDone == null || auth == AuthState.Loading ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         BrandMark(size = 64.dp)
                     }
-                AuthState.SignedOut -> SignInRoute()
-                is AuthState.SignedIn -> UpdateGate { SignedInApp(viewModel) }
+                auth == AuthState.SignedOut -> SignInRoute()
+                else -> UpdateGate { SignedInApp(viewModel) }
             }
             // App-wide messages: above the bottom bar when signed in, above the keyboard when typing.
             BcMessageHost(
@@ -122,7 +120,20 @@ private fun SignedInApp(viewModel: MainViewModel) {
     val nav = rememberNavController()
     val shared by viewModel.sharedUri.collectAsStateWithLifecycle()
     val entry by nav.currentBackStackEntryAsState()
-    LaunchedEffect(shared) { if (shared != null) nav.navigate(RecordDestination) { launchSingleTop = true } }
+    // The tab that owns the screen on top (Photos and Camera belong to Record, a session to
+    // Library…). Tab switches pop to the start (Library), so at most one other tab is stacked.
+    val activeTab =
+        remember(entry) {
+            tabs.drop(1).firstOrNull { tab -> runCatching { nav.getBackStackEntry(tab.route) }.isSuccess } ?: tabs.first()
+        }
+    val openTab = { route: Any ->
+        nav.navigate(route) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    LaunchedEffect(shared) { if (shared != null) openTab(RecordDestination) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -131,14 +142,14 @@ private fun SignedInApp(viewModel: MainViewModel) {
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
                 tabs.forEach { tab ->
-                    val selected = entry?.destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
                     NavigationBarItem(
-                        selected = selected,
+                        selected = tab == activeTab,
                         onClick = {
-                            nav.navigate(tab.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
+                            if (tab == activeTab) {
+                                // Re-selecting the current tab goes back to its root screen.
+                                nav.popBackStack(tab.route, inclusive = false)
+                            } else {
+                                openTab(tab.route)
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = null) },

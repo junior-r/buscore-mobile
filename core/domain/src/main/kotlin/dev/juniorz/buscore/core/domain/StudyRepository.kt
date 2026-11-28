@@ -3,6 +3,7 @@ package dev.juniorz.buscore.core.domain
 import dev.juniorz.buscore.core.model.GroundedAnswer
 import dev.juniorz.buscore.core.model.Rating
 import dev.juniorz.buscore.core.model.StudyCard
+import dev.juniorz.buscore.core.model.VoiceAnswer
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -39,6 +40,20 @@ fun interface ReviewSyncScheduler {
 interface AskRepository {
     suspend fun ask(question: String): Result<GroundedAnswer>
 
-    /** URL of the spoken text (server Piper TTS), or null → use the device's TextToSpeech. */
+    /**
+     * Push-to-talk: a short clip (≤ 2 MB) → server speech recognition + grounded answer.
+     * Fails with `LIVE_ENGINE_UNAVAILABLE` when server recognition is down: recognize on the device.
+     */
+    suspend fun voiceAsk(
+        clip: ByteArray,
+        contentType: String,
+    ): Result<VoiceAnswer>
+
+    /** URL of the spoken text (server Piper TTS, ≤ [MAX_SPEECH_CHARS]), or null → use the device's TextToSpeech. */
     suspend fun speech(text: String): String?
+
+    companion object {
+        /** Server TTS limit per request: longer texts are spoken in parts. */
+        const val MAX_SPEECH_CHARS = 600
+    }
 }

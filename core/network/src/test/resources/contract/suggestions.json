@@ -1,0 +1,37 @@
+{
+ "run": {
+  "id": "01a21b28-105f-7ba9-9d2f-18f8b6df2a19",
+  "sessionId": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+  "status": "READY",
+  "statusReason": null,
+  "items": [
+   {
+    "kind": "STAGE_TOPOLOGY",
+    "title": "Topología de una fase del VRM: controlador PWM, MOSFET alto y bajo, bobina y capacitores",
+    "reason": "La clase gira en torno a las partes de una fase y cómo se conectan, desde el nodo de conmutación hasta VCORE.",
+    "focus": "Fase del VRM, MOSFETs, bobina de salida, nodo de conmutación y tiempo muerto"
+   },
+   {
+    "kind": "DIAGNOSTIC_FLOW",
+    "title": "Diagnóstico de MOSFET del lado alto en corto: medición de resistencia a tierra antes de energizar",
+    "reason": "Resume el procedimiento de seguridad y el criterio de menos de 10 ohmios para sospechar del MOSFET.",
+    "focus": "Resistencia a tierra en la línea de 12 V y MOSFET en corto"
+   },
+   {
+    "kind": "KEY_COMPONENTS",
+    "title": "Componentes clave del VRM: MOSFET alto, MOSFET bajo, bobina, controlador PWM",
+    "reason": "Permite repasar la función de cada componente y qué medir en cada uno.",
+    "focus": null
+   },
+   {
+    "kind": "SIGNAL_FLOW",
+    "title": "Flujo de señal: PWM hacia los MOSFETs, nodo de conmutación, bobina y VCORE",
+    "reason": "Muestra quién maneja cada MOSFET y cómo la onda cuadrada se convierte en el VCORE de aproximadamente 1.2 V.",
+    "focus": "Controlador PWM, conmutación y salida VCORE"
+   }
+  ],
+  "retryAt": null,
+  "createdAt": "2026-11-27T03:59:00.193Z",
+  "updatedAt": "2026-11-27T03:59:05.890Z"
+ }
+}

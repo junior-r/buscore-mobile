@@ -7,4 +7,18 @@
     <string name="tab_study">Repasar</string>
     <string name="tab_record">Grabar</string>
     <string name="tab_account">Cuenta</string>
+    <string name="perm_title">Antes de empezar</string>
+    <string name="perm_subtitle">BusCore usa estos permisos. Concédelos ahora para que nada te interrumpa la primera vez que uses cada función.</string>
+    <string name="perm_mic_title">Micrófono</string>
+    <string name="perm_mic_reason">Grabar tus clases y hacer preguntas con tu voz.</string>
+    <string name="perm_camera_title">Cámara</string>
+    <string name="perm_camera_reason">Fotografiar placas y componentes para analizarlos.</string>
+    <string name="perm_notifications_title">Notificaciones</string>
+    <string name="perm_notifications_reason">Ver el avance de grabaciones y subidas aunque la app esté en segundo plano.</string>
+    <string name="perm_install_title">Instalar actualizaciones</string>
+    <string name="perm_install_reason">Instalar nuevas versiones de BusCore desde el portal privado.</string>
+    <string name="perm_install_action">Toca para activarlo en Ajustes</string>
+    <string name="perm_allow">Permitir y continuar</string>
+    <string name="perm_later">Ahora no</string>
+    <string name="perm_footer">Puedes cambiarlos cuando quieras en los ajustes del teléfono. El audio y las fotos solo se envían a tu servidor BusCore.</string>
 </resources>

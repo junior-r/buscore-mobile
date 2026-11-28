@@ -12,6 +12,7 @@ import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.GroundedAnswer
 import dev.juniorz.buscore.core.model.Rating
 import dev.juniorz.buscore.core.model.StudyCard
+import dev.juniorz.buscore.core.model.VoiceAnswer
 import dev.juniorz.buscore.core.network.QaApi
 import dev.juniorz.buscore.core.network.StudyApi
 import dev.juniorz.buscore.core.network.generated.model.AskQuestion
@@ -20,6 +21,8 @@ import dev.juniorz.buscore.core.network.generated.model.QaResultOutputCitationsI
 import dev.juniorz.buscore.core.network.generated.model.SpeakRequest
 import dev.juniorz.buscore.core.network.generated.model.SubmitReviews
 import dev.juniorz.buscore.core.network.generated.model.SubmitReviewsReviewsInner
+import dev.juniorz.buscore.core.network.generated.model.VoiceAnswerOutput
+import dev.juniorz.buscore.core.network.generated.model.VoiceAnswerOutputCitationsInner
 import dev.juniorz.buscore.core.network.problemCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -29,6 +32,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.time.Instant
 
 /** Batch size of one review sync request (the backend accepts up to 500). */
@@ -151,10 +156,29 @@ class AskRepositoryImpl(
             }
         }
 
+    override suspend fun voiceAsk(
+        clip: ByteArray,
+        contentType: String,
+    ): Result<VoiceAnswer> =
+        withContext(io) {
+            try {
+                val out = api.voiceAsk(clip.toRequestBody(contentType.toMediaType()))
+                Result.success(VoiceAnswer(out.transcript, out.toAnswer()))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(AppException(e.problemCode()))
+            }
+        }
+
     override suspend fun speech(text: String): String? =
         withContext(io) {
             try {
-                api.speak(SpeakRequest(text.take(600))).audioUrl?.let { "${baseUrl.trimEnd('/')}/${it.trimStart('/')}" }
+                api
+                    .speak(
+                        SpeakRequest(text.take(AskRepository.MAX_SPEECH_CHARS)),
+                    ).audioUrl
+                    ?.let { "${baseUrl.trimEnd('/')}/${it.trimStart('/')}" }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -167,6 +191,12 @@ private fun StudyCardEntity.toModel() = StudyCard(id, conceptName, type, front, 
 
 private fun QaResultOutputCitationsInner.toModel() =
     AnswerCitation(n, sessionId, sessionTitle, startMs?.toLong(), snippet.replace("", "").replace("", ""))
+
+private fun VoiceAnswerOutputCitationsInner.toModel() =
+    AnswerCitation(n, sessionId, sessionTitle, startMs?.toLong(), snippet.replace("\uE000", "").replace("\uE001", ""))
+
+internal fun VoiceAnswerOutput.toAnswer() =
+    GroundedAnswer(question, mode.value, answer, short, citations.map { it.toModel() }, excerpts.map { it.toModel() }, degradedReason)
 
 internal fun QaResultOutput.toModel() =
     GroundedAnswer(question, mode.value, answer, short, citations.map { it.toModel() }, excerpts.map { it.toModel() }, degradedReason)

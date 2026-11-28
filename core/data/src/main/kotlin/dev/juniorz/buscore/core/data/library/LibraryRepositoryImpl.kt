@@ -11,6 +11,7 @@ import dev.juniorz.buscore.core.model.AppException
 import dev.juniorz.buscore.core.model.AuthorizedMedia
 import dev.juniorz.buscore.core.model.Category
 import dev.juniorz.buscore.core.model.ClassSession
+import dev.juniorz.buscore.core.model.JobProgress
 import dev.juniorz.buscore.core.model.SessionPart
 import dev.juniorz.buscore.core.model.SessionTimeline
 import dev.juniorz.buscore.core.model.Topic
@@ -21,6 +22,7 @@ import dev.juniorz.buscore.core.network.generated.model.CreateCategoryRequest
 import dev.juniorz.buscore.core.network.generated.model.CreateTopicRequest
 import dev.juniorz.buscore.core.network.generated.model.ReorderAssetsRequest
 import dev.juniorz.buscore.core.network.generated.model.SessionDetailOutput
+import dev.juniorz.buscore.core.network.generated.model.SessionJobOutput
 import dev.juniorz.buscore.core.network.generated.model.SessionSummaryOutput
 import dev.juniorz.buscore.core.network.problemCode
 import kotlinx.coroutines.CancellationException
@@ -203,6 +205,10 @@ private fun SessionDetailOutput.toTimeline() =
                     offsetMs = it.offsetMs.toLong(),
                     transcriptReady = it.transcriptReady,
                     jobState = it.job?.state,
+                    job = it.job?.toProgress(),
                 )
             },
+        job = latestJob?.toProgress(),
     )
+
+private fun SessionJobOutput.toProgress() = JobProgress(state, progress, queueAhead, remoteStatus)

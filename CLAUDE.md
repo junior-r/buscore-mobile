@@ -156,9 +156,32 @@ Rules (Konsist tests enforce them):
   re-encodes ≤ 2048 px JPEG with `ImageDecoder` (no EXIF) and calls `POST /api/v1/photos/analyze`
   (200 s read timeout). `AI_UNAVAILABLE`/network/5xx → WAITING (retried, shown as normal waiting);
   other codes → FAILED. Entry: camera icon in the Record header.
-- **Ask (`feature:knowledge` AskScreen):** system speech recognizer (`RecognizerIntent`, offline
-  preferred) → `/qa/ask`; "Escuchar" uses server audio (`/voice/speak`, ExoPlayer with the authed
-  data source) and falls back to Android `TextToSpeech` (manifest `<queries>` for TTS/recognition).
+- **Session visuals (`feature:session`, online):** tabs Transcripción / Visuales / Mapa under the
+  player. `VisualsRepository` (core:domain) → `VisualsRepositoryImpl` (`VisualsApi`): diagrams and
+  study visuals (`/sessions/:id/schematics`, typed fields `mindMap`/`diagnosticFlow`/`timeline`/
+  `components`), AI suggestions and the concept map. Mermaid renders offline in a WebView with
+  the bundled `assets/mermaid/mermaid.min.js` (MIT, same version as web; `securityLevel: strict`,
+  network loads blocked, source passed through `jsString`); `FullscreenDiagram` = pinch-zoom
+  WebView. Key components draw schematic symbols as `ImageVector`s (`componentSymbol`, same paths
+  as web); timeline rows and component quotes seek the player. The concept map is Mermaid built
+  by `conceptMapMermaid` (core:domain). Owners/admins (`UserProfile.canRequestVisuals`, permission
+  `system:read`) get the picker sheet (every kind with what/example + focus) and suggestions.
+  Job progress (`SessionTimeline.job`: percent, place in the upload queue, GPU queue, step hint)
+  shows in `JobProgressCard`; the ViewModel polls every 5–10 s only while something is in progress.
+- **Ask (`feature:knowledge` AskScreen):** one big voice button (idle → listening → thinking →
+  speaking). `ClipRecorder` records OGG/Opus 16 kHz mono (stops after a pause, 6 s of silence or
+  15 s) → `POST /voice/ask`. `LIVE_ENGINE_UNAVAILABLE` → the phone's `SpeechRecognizer` (on-device
+  first, default service as fallback; partial words shown) → `/qa/ask`. A spoken question is
+  answered out loud automatically. Speech reads the **whole** answer: `speechParts` (citation
+  markers and markdown removed, short first part, ≤ 320-char sentence parts) → `/voice/speak` per
+  part while the previous plays (`AnswerVoice`: ExoPlayer, authed data source). No server audio →
+  device `TextToSpeech` with the best installed voice (quality, then the phone's country). The
+  server voice (Piper `es_MX-claude-high`) is Spanish: other app languages use the device voice.
+- **First run:** `PermissionsIntro` (app) lists mic, camera, notifications (13+) and "install
+  updates" with reasons and asks the runtime ones at once; shown once
+  (`SettingsRepository.permissionsIntroDone`). Features still check their own permission.
+- **Bottom bar:** the tab that owns the top screen is selected (Photos/Camera → Grabar);
+  re-tapping it pops to its root (`AppRoot`).
 
 ---
 
@@ -166,8 +189,8 @@ Rules (Konsist tests enforce them):
 
 - Push-to-talk records ≤ 15 s Opus → `POST /api/v1/voice/ask` → returns transcript, answer,
   citations, audio URL. Show citations; tap to play the lecture at that second.
-- Fallbacks: backend/Avra unavailable → on-device **Vosk** STT and send text; no TTS audio →
-  system `TextToSpeech`; no AI answer (quota) → read the best excerpt.
+- Fallbacks: backend/Avra unavailable → the phone's `SpeechRecognizer` (Vosk not bundled yet) and
+  send text; no TTS audio → system `TextToSpeech`; no AI answer (quota) → read the best excerpt.
 
 ---
 
