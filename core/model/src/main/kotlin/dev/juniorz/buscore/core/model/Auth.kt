@@ -12,6 +12,9 @@ data class UserProfile(
     /** May create subcategories and topics (the backend still checks the grant's scope). */
     val canWriteContent: Boolean get() = "content:write" in permissions
 
+    /** May ask the AI for diagrams and visual suggestions (owner/admin, same rule as the web app). */
+    val canRequestVisuals: Boolean get() = "system:read" in permissions
+
     /** Top-level categories: OWNER and ADMIN only (backend ROOT_CATEGORY_FORBIDDEN). */
     val canCreateRootCategory: Boolean get() = canWriteContent && roles.any { it == "OWNER" || it == "ADMIN" }
 }

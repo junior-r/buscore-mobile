@@ -1,0 +1,145 @@
+{
+ "nodes": [
+  {
+   "id": "01a20b21-1f7b-74b4-bdc5-d73c7cb03d14",
+   "name": "Dead time",
+   "kind": "PRINCIPLE",
+   "definition": "Intervalo en que conduce el diodo de cuerpo del MOSFET del lado bajo.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 20000
+  },
+  {
+   "id": "01a20b21-1f75-7537-a4c7-c900cebbbba1",
+   "name": "High-side MOSFET",
+   "kind": "COMPONENT",
+   "definition": "MOSFET que al conmutar hace que la corriente cargue la bobina de salida. Si está en corto, pone 12 V directo en la CPU.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 15000
+  },
+  {
+   "id": "01a20b21-1f76-75f1-95fc-14806a41e84d",
+   "name": "Low-side MOSFET",
+   "kind": "COMPONENT",
+   "definition": "MOSFET de la fase cuyo diodo de cuerpo conduce durante el tiempo muerto.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 20000
+  },
+  {
+   "id": "01a20b21-1f79-755b-a01e-f9c6308e4cd2",
+   "name": "Output inductor",
+   "kind": "COMPONENT",
+   "definition": "Inductor que se carga con la corriente cuando conmuta el lado alto.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 15000
+  },
+  {
+   "id": "01a20b21-1f78-7cbb-8379-e81f7fc9e25f",
+   "name": "PWM controller",
+   "kind": "COMPONENT",
+   "definition": "Controlador que decide cuánto tiempo conduce cada MOSFET.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 10000
+  },
+  {
+   "id": "01a20b21-1f81-7346-b393-219c835284ae",
+   "name": "Resistance to ground check",
+   "kind": "PROCEDURE",
+   "definition": "Se mide resistencia a tierra de la línea de 12 V antes de energizar; menos de 10 ohmios hace sospechar del MOSFET.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 45000
+  },
+  {
+   "id": "01a20b21-1f80-71a7-b40a-c291cf8b35f3",
+   "name": "Shorted high-side MOSFET",
+   "kind": "FAILURE_MODE",
+   "definition": "Falla que pone doce voltios directo en la CPU.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 40000
+  },
+  {
+   "id": "01a20b21-1f7d-75b7-b70c-714be9eacdde",
+   "name": "Switch node",
+   "kind": "MEASUREMENT_POINT",
+   "definition": "Punto donde al medir se observa una onda cuadrada.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 25000
+  },
+  {
+   "id": "01a20b21-1f7e-7558-9e86-51375d1f0c45",
+   "name": "VCORE",
+   "kind": "RAIL",
+   "definition": "Voltaje de salida del VRM, después de la bobina y los capacitores, que alimenta la CPU.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 30000
+  },
+  {
+   "id": "01a20b21-1f70-7248-85cb-540f6ce7e116",
+   "name": "VRM",
+   "kind": "CIRCUIT_STAGE",
+   "definition": "Regulador de voltaje de la CPU, formado por fases que convierten la tensión de entrada en el voltaje del procesador.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 0
+  },
+  {
+   "id": "01a20b21-1f73-71ca-8ae2-8e0efb66338c",
+   "name": "VRM phase",
+   "kind": "CIRCUIT_STAGE",
+   "definition": "Cada fase del VRM tiene dos MOSFET, uno del lado alto y otro del lado bajo.",
+   "verified": true,
+   "mentions": 1,
+   "firstMs": 5000
+  }
+ ],
+ "edges": [
+  {
+   "from": "01a20b21-1f73-71ca-8ae2-8e0efb66338c",
+   "to": "01a20b21-1f70-7248-85cb-540f6ce7e116",
+   "type": "PART_OF"
+  },
+  {
+   "from": "01a20b21-1f75-7537-a4c7-c900cebbbba1",
+   "to": "01a20b21-1f73-71ca-8ae2-8e0efb66338c",
+   "type": "PART_OF"
+  },
+  {
+   "from": "01a20b21-1f75-7537-a4c7-c900cebbbba1",
+   "to": "01a20b21-1f81-7346-b393-219c835284ae",
+   "type": "DIAGNOSED_BY"
+  },
+  {
+   "from": "01a20b21-1f76-75f1-95fc-14806a41e84d",
+   "to": "01a20b21-1f73-71ca-8ae2-8e0efb66338c",
+   "type": "PART_OF"
+  },
+  {
+   "from": "01a20b21-1f78-7cbb-8379-e81f7fc9e25f",
+   "to": "01a20b21-1f75-7537-a4c7-c900cebbbba1",
+   "type": "CONTROLS"
+  },
+  {
+   "from": "01a20b21-1f78-7cbb-8379-e81f7fc9e25f",
+   "to": "01a20b21-1f76-75f1-95fc-14806a41e84d",
+   "type": "CONTROLS"
+  },
+  {
+   "from": "01a20b21-1f7d-75b7-b70c-714be9eacdde",
+   "to": "01a20b21-1f70-7248-85cb-540f6ce7e116",
+   "type": "PART_OF"
+  },
+  {
+   "from": "01a20b21-1f80-71a7-b40a-c291cf8b35f3",
+   "to": "01a20b21-1f75-7537-a4c7-c900cebbbba1",
+   "type": "FAILS_AS"
+  }
+ ]
+}

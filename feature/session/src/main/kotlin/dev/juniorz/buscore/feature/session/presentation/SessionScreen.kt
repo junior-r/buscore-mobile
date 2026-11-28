@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
@@ -26,8 +27,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +38,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -136,7 +140,10 @@ fun SessionScreen(
             } else if (session != null) {
                 Notice(stringResource(R.string.session_audio_processing), tone = Tone.Info)
             }
-            if (session != null && !session.transcriptReady) {
+            val job = state.job
+            if (job != null) {
+                JobProgressCard(job)
+            } else if (session != null && !session.transcriptReady) {
                 if (session.jobState == "WAITING_TRANSCRIPTION_API") {
                     Notice(stringResource(R.string.session_waiting_transcription), tone = Tone.Warn)
                 } else {
@@ -156,6 +163,34 @@ fun SessionScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
+        // Tabs keep diagrams one tap away instead of below a long transcript.
+        var tab by rememberSaveable { mutableIntStateOf(0) }
+        val seekAndPlay: (Long) -> Unit = { ms ->
+            player.seekTo(ms)
+            player.play()
+        }
+        PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+            listOf(R.string.session_tab_transcript, R.string.session_tab_visuals, R.string.session_tab_map).forEachIndexed { i, label ->
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label)) })
+            }
+        }
+        when (tab) {
+            1 -> VisualsTab(state.visuals, onIntent, onSeek = seekAndPlay, modifier = Modifier.fillMaxWidth().weight(1f))
+            2 -> ConceptMapTab(state.visuals, modifier = Modifier.fillMaxWidth().weight(1f))
+            else -> TranscriptList(state, listState, active, seekAndPlay, Modifier.fillMaxWidth().weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun TranscriptList(
+    state: SessionUiState,
+    listState: LazyListState,
+    active: Int,
+    onSeek: (Long) -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier) {
         if (state.segments.isNotEmpty()) SectionHeader(stringResource(R.string.session_transcript))
         LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             itemsIndexed(state.segments, key = { _, s -> s.idx }) { i, seg ->
@@ -171,10 +206,8 @@ fun SessionScreen(
                         .padding(horizontal = 8.dp)
                         .clip(MaterialTheme.shapes.small)
                         .background(bg)
-                        .clickable {
-                            player.seekTo(seg.startMs)
-                            player.play()
-                        }.padding(vertical = 10.dp, horizontal = 12.dp),
+                        .clickable { onSeek(seg.startMs) }
+                        .padding(vertical = 10.dp, horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(

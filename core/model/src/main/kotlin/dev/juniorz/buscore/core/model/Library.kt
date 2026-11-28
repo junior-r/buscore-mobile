@@ -50,6 +50,7 @@ data class SessionPart(
     val offsetMs: Long,
     val transcriptReady: Boolean,
     val jobState: String?,
+    val job: JobProgress? = null,
 )
 
 /** The ordered audio of a class. Send [version] back when reordering (409 TIMELINE_CONFLICT if stale). */
@@ -58,4 +59,6 @@ data class SessionTimeline(
     /** Version of the joined class audio; part of the audio URL so a rebuilt file is fetched again. */
     val mediaVersion: Int,
     val parts: List<SessionPart>,
+    /** Latest job of the class with its progress (online only; the cached session keeps the state). */
+    val job: JobProgress? = null,
 )

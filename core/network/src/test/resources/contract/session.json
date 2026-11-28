@@ -1,0 +1,51 @@
+{
+ "id": "01a205b7-4f8b-79cb-827f-4ce48db3e81e",
+ "title": "Demo: fases del VRM y MOSFETs",
+ "status": "PROCESSING",
+ "language": "es",
+ "heldOn": "2026-11-20",
+ "durationSec": 60.029388,
+ "createdAt": "2026-11-23T00:03:49.262Z",
+ "topic": {
+  "id": "01a2059f-a732-7e85-b4a3-52be6bb10fc4",
+  "name": "Clases de prueba"
+ },
+ "categoryId": "01a2059f-a72d-760f-a935-210f6ed47814",
+ "transcriptReady": true,
+ "latestJob": {
+  "id": "01a205b7-4a18-7b80-80bb-e0c051e10b89",
+  "state": "COMPLETED",
+  "stateReason": null,
+  "updatedAt": "2026-11-24T01:17:29.893Z",
+  "progress": 1,
+  "stageProgress": null,
+  "queueAhead": null,
+  "remoteStatus": null
+ },
+ "categoryAncestorIds": [
+  "01a2059f-a72d-760f-a935-210f6ed47814"
+ ],
+ "hasAudio": true,
+ "timelineVersion": 0,
+ "mediaVersion": 0,
+ "assets": [
+  {
+   "id": "01a205b7-4f8b-77eb-8c22-58ff7c322aa2",
+   "position": 0,
+   "originalFilename": "demo-vrm.mp3",
+   "durationSec": 60.029388,
+   "offsetMs": 0,
+   "transcriptReady": true,
+   "job": {
+    "id": "01a205b7-4a18-7b80-80bb-e0c051e10b89",
+    "state": "COMPLETED",
+    "stateReason": null,
+    "updatedAt": "2026-11-24T01:17:29.893Z",
+    "progress": 1,
+    "stageProgress": null,
+    "queueAhead": null,
+    "remoteStatus": null
+   }
+  }
+ ]
+}
