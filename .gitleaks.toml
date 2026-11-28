@@ -1,5 +1,6 @@
-# gitleaks (MIT) config for CI. Default rules plus one allowlist entry:
-# contracts.lock only holds the backend tag and the SHA-256 of contracts/openapi.json.
+# gitleaks (MIT) config for CI. Default rules plus two allowlist entries:
+# contracts.lock only holds the backend tag and the SHA-256 of contracts/openapi.json, and the
+# vendored, minified mermaid bundle trips generic-api-key on minified identifiers.
 [extend]
 useDefault = true
 
@@ -7,3 +8,7 @@ useDefault = true
 description = "Contract pin: a public content hash, not a credential"
 paths = ['''^contracts\.lock$''']
 regexes = ['''openapi\.sha256=[0-9a-f]{64}''']
+
+[[allowlists]]
+description = "Vendored mermaid.min.js (MIT): minified identifiers, no credentials"
+paths = ['''^feature/session/src/main/assets/mermaid/mermaid\.min\.js$''']
