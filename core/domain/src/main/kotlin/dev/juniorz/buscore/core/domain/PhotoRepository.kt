@@ -38,8 +38,14 @@ interface PhotoRepository {
         depth: AnalysisDepth,
     )
 
-    /** One attempt (called by the worker). Failure codes: NETWORK / HTTP_5xx / AI_UNAVAILABLE retry; others are final. */
-    suspend fun runAnalysis(id: String): Result<Unit>
+    /**
+     * One attempt (called by the worker). Failure codes: NETWORK / HTTP_5xx / AI_UNAVAILABLE retry;
+     * others are final. On the [lastAttempt] every failure is final, so the photo never stays waiting.
+     */
+    suspend fun runAnalysis(
+        id: String,
+        lastAttempt: Boolean = false,
+    ): Result<Unit>
 
     /** Forgets the photo in BusCore; the image stays in the gallery. */
     suspend fun forget(id: String)

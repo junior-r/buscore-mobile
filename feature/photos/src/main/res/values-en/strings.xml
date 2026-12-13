@@ -42,7 +42,7 @@
     <string name="photos_cancel">Cancel</string>
     <string name="photos_error_missing">The image is no longer in the gallery.</string>
     <string name="photos_error_unsupported">That image cannot be analyzed (JPEG/WebP up to 5 MB only).</string>
-    <string name="photos_error_ai_unavailable">AI is not available right now; it will retry.</string>
+    <string name="photos_error_ai_unavailable">AI is not available right now. Try again later.</string>
     <string name="photos_error_external_ai">The linked topic does not allow external AI.</string>
     <string name="photos_camera_unavailable_title">Camera not available</string>
     <string name="photos_camera_unavailable_body">Another app may be using it, or the device has no camera. You can import a photo from the gallery.</string>

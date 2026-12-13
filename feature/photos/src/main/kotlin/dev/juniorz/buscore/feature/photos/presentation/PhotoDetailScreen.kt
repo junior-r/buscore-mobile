@@ -246,10 +246,8 @@ private fun AnalysisSection(
     onAnalyze: (AnalysisDepth) -> Unit,
     onAddTags: (List<String>) -> Unit,
 ) {
-    val busy =
-        photo.analysisState == PhotoAnalysisState.QUEUED ||
-            photo.analysisState == PhotoAnalysisState.RUNNING ||
-            photo.analysisState == PhotoAnalysisState.WAITING
+    // WAITING stays actionable: asking again replaces the queued retry (and frees rows whose retries ran out).
+    val busy = photo.analysisState == PhotoAnalysisState.QUEUED || photo.analysisState == PhotoAnalysisState.RUNNING
     SectionHeader(stringResource(R.string.photos_analysis))
     Column(Modifier.padding(horizontal = 16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         analysisLabel(photo)?.let { (text, tone, pulse) -> StatusPill(stringResource(text), tone = tone, pulse = pulse) }

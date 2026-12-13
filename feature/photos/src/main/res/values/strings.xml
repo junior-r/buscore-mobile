@@ -42,7 +42,7 @@
     <string name="photos_cancel">Cancelar</string>
     <string name="photos_error_missing">La imagen ya no está en la galería.</string>
     <string name="photos_error_unsupported">Esa imagen no se puede analizar (solo JPEG/WebP de hasta 5 MB).</string>
-    <string name="photos_error_ai_unavailable">La IA no está disponible ahora; se reintentará.</string>
+    <string name="photos_error_ai_unavailable">La IA no está disponible ahora. Vuelve a intentarlo más tarde.</string>
     <string name="photos_error_external_ai">El tema enlazado no permite usar IA externa.</string>
     <string name="photos_camera_unavailable_title">La cámara no está disponible</string>
     <string name="photos_camera_unavailable_body">Otra app puede estar usándola o el dispositivo no tiene cámara. Puedes importar una foto desde la galería.</string>
