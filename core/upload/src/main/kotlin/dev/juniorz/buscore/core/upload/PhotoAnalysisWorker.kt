@@ -27,11 +27,12 @@ class PhotoAnalysisWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val id = inputData.getString(KEY_ID) ?: return Result.failure()
-        return photos.runAnalysis(id).fold(
+        val lastAttempt = runAttemptCount >= MAX_ATTEMPTS
+        return photos.runAnalysis(id, lastAttempt).fold(
             onSuccess = { Result.success() },
             onFailure = { e ->
                 val code = (e as? AppException)?.code
-                if (PhotoRules.isRetryable(code) && runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+                if (PhotoRules.isRetryable(code) && !lastAttempt) Result.retry() else Result.failure()
             },
         )
     }

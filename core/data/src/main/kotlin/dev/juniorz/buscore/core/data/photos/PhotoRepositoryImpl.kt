@@ -92,7 +92,10 @@ class PhotoRepositoryImpl(
         scheduler.schedule(id)
     }
 
-    override suspend fun runAnalysis(id: String): Result<Unit> =
+    override suspend fun runAnalysis(
+        id: String,
+        lastAttempt: Boolean,
+    ): Result<Unit> =
         withContext(io) {
             val row = dao.find(id) ?: return@withContext Result.success(Unit) // forgotten meanwhile
             val depth = row.analysisDepth?.let { runCatching { AnalysisDepth.valueOf(it) }.getOrNull() } ?: AnalysisDepth.QUICK
@@ -106,19 +109,20 @@ class PhotoRepositoryImpl(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: SecurityException) {
-                fail(id, "PHOTO_MISSING")
+                fail(id, "PHOTO_MISSING", lastAttempt)
             } catch (e: java.io.FileNotFoundException) {
-                fail(id, "PHOTO_MISSING") // deleted from the gallery
+                fail(id, "PHOTO_MISSING", lastAttempt) // deleted from the gallery
             } catch (e: Exception) {
-                fail(id, e.problemCode())
+                fail(id, e.problemCode(), lastAttempt)
             }
         }
 
     private suspend fun fail(
         id: String,
         code: String,
+        lastAttempt: Boolean,
     ): Result<Unit> {
-        val state = if (PhotoRules.isRetryable(code)) PhotoAnalysisState.WAITING else PhotoAnalysisState.FAILED
+        val state = if (!lastAttempt && PhotoRules.isRetryable(code)) PhotoAnalysisState.WAITING else PhotoAnalysisState.FAILED
         dao.setAnalysisState(id, state.name, null, code)
         return Result.failure(AppException(code))
     }

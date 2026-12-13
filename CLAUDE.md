@@ -155,7 +155,8 @@ Rules (Konsist tests enforce them):
   "Análisis rápido/detallado": `PhotoAnalysisWorker` (unique per photo, `CONNECTED`, backoff)
   re-encodes ≤ 2048 px JPEG with `ImageDecoder` (no EXIF) and calls `POST /api/v1/photos/analyze`
   (200 s read timeout). `AI_UNAVAILABLE`/network/5xx → WAITING (retried, shown as normal waiting);
-  other codes → FAILED. Entry: camera icon in the Record header.
+  other codes, and any failure on the worker's last attempt, → FAILED. WAITING keeps the analyze
+  buttons enabled: asking again replaces the queued retry. Entry: camera icon in the Record header.
 - **Session visuals (`feature:session`, online):** tabs Transcripción / Visuales / Mapa under the
   player. `VisualsRepository` (core:domain) → `VisualsRepositoryImpl` (`VisualsApi`): diagrams and
   study visuals (`/sessions/:id/schematics`, typed fields `mindMap`/`diagnosticFlow`/`timeline`/
