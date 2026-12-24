@@ -247,6 +247,12 @@ admin portal. The backend accepts only APKs with the pinned signing-cert SHA-256
   shapes: extend it when you start using a new DTO.
 - **SOLID** and **Boy Scout Rule**: improve what you touch, within scope; flag larger refactors.
 - New dependency must be free/open-source; state its license.
+- Dependency verification is on (`gradle/verification-metadata.xml`, SHA-256): after adding or
+  bumping a dependency or plugin, run
+  `./gradlew --write-verification-metadata sha256 check assembleDebug assembleRelease --no-configuration-cache`
+  and review the new entries in the diff. The wrapper is pinned by `distributionSha256Sum`.
+- CI caches: the Gradle home (`actions/cache`) and the toolchain image layers (buildx `type=gha`)
+  are written only by `ci.yml` on pushes to `main`; pull requests and `release.yml` only read them.
 - Run `./gradlew check assembleDebug` (ktlint, lint, unit and Konsist tests) before declaring a change
   done. Without a local JDK/SDK, use the container in `docker/android-build.Dockerfile` (see README).
 - Do not commit or push unless asked.

@@ -12,14 +12,40 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # Same pinned toolchain as local builds (docker/android-build.Dockerfile): JDK 21, SDK 37.2.
+      # Layers come from the GitHub cache; a pull request can only write to its own cache scope,
+      # never to main's, so it cannot poison what main and release.yml read.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the Android toolchain image
-        run: docker build -t buscore-android-build -f docker/android-build.Dockerfile docker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/android-build.Dockerfile
+          tags: buscore-android-build
+          load: true
+          cache-from: type=gha,scope=android-build
+          cache-to: type=gha,scope=android-build,mode=max
+      # Gradle home (dependencies, wrapper, build cache). Restored everywhere, saved only by pushes
+      # to main. Every downloaded artifact is still checked against gradle/verification-metadata.xml.
+      - name: Restore the Gradle home
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle
+          key: gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', '**/*.gradle.kts') }}-${{ github.sha }}
+          restore-keys: |
+            gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', '**/*.gradle.kts') }}-
+            gradle-
       - name: ./gradlew check assembleDebug
         # /gradle (Gradle home + debug keystore) must be writable by the runner uid, as the local volume is.
         run: |
           mkdir -p "$RUNNER_TEMP/gradle"
           docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/workspace" -v "$RUNNER_TEMP/gradle:/gradle" \
             buscore-android-build ./gradlew check assembleDebug --no-daemon --console=plain
+      - name: Save the Gradle home (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/gradle
+          key: gradle-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', '**/*.gradle.kts') }}-${{ github.sha }}
 
   secret-scan:
     runs-on: ubuntu-latest
