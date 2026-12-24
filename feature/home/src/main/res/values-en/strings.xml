@@ -15,4 +15,9 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System</string>
     <string name="language_system">Automatic</string>
+    <string name="account_lock">Lock with fingerprint or face</string>
+    <string name="account_lock_body">When BusCore opens, or after 30 s away, ask for your fingerprint, face or phone PIN.</string>
+    <string name="account_lock_unavailable">Set up a screen lock (fingerprint, face or PIN) on the phone to use it.</string>
+    <string name="account_lock_prompt_title">Turn on the lock</string>
+    <string name="account_lock_prompt_subtitle">Confirm it is you</string>
 </resources>

@@ -17,4 +17,9 @@
     <string name="language_system">Automático</string>
     <string name="language_es" translatable="false">Español</string>
     <string name="language_en" translatable="false">English</string>
+    <string name="account_lock">Bloquear con huella o rostro</string>
+    <string name="account_lock_body">Al abrir BusCore, o al volver tras 30 s, pide tu huella, tu rostro o el PIN del teléfono.</string>
+    <string name="account_lock_unavailable">Configura un bloqueo de pantalla (huella, rostro o PIN) en el teléfono para usarlo.</string>
+    <string name="account_lock_prompt_title">Activar el bloqueo</string>
+    <string name="account_lock_prompt_subtitle">Confirma que eres tú</string>
 </resources>

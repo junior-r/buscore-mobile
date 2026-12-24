@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** "Cuenta" tab: backend status, who is signed in, appearance, language, sign out. */
+/** "Cuenta" tab: backend status, who is signed in, appearance, biometric lock, language, sign out. */
 class HomeViewModel(
     private val checkBackendHealth: CheckBackendHealthUseCase,
     private val signOut: SignOutUseCase,
@@ -40,6 +40,9 @@ class HomeViewModel(
             ThemeMode.SYSTEM,
         )
 
+    val biometricLock: StateFlow<Boolean> =
+        settings.biometricLock.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private val _language = MutableStateFlow(languages.current())
     val language: StateFlow<AppLanguage> = _language.asStateFlow()
 
@@ -52,6 +55,7 @@ class HomeViewModel(
             HomeIntent.Refresh -> refresh()
             HomeIntent.SignOut -> viewModelScope.launch { signOut() }
             is HomeIntent.SetTheme -> viewModelScope.launch { settings.setThemeMode(intent.mode) }
+            is HomeIntent.SetBiometricLock -> viewModelScope.launch { settings.setBiometricLock(intent.enabled) }
             is HomeIntent.SetLanguage -> {
                 _language.value = intent.language
                 languages.set(intent.language)

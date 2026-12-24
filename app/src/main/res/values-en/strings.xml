@@ -19,4 +19,9 @@
     <string name="perm_allow">Allow and continue</string>
     <string name="perm_later">Not now</string>
     <string name="perm_footer">You can change them anytime in the phone settings. Audio and photos are only sent to your BusCore server.</string>
+    <string name="lock_title">BusCore is locked</string>
+    <string name="lock_body">Use your fingerprint, face or phone PIN to get in. Recordings and uploads keep going in the background.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock BusCore</string>
+    <string name="lock_prompt_subtitle">Confirm it is you</string>
 </resources>

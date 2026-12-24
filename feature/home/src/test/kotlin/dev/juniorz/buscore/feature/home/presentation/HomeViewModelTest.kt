@@ -47,6 +47,12 @@ class HomeViewModelTest {
             override val permissionsIntroDone = MutableStateFlow(true)
 
             override suspend fun setPermissionsIntroDone() = Unit
+
+            override val biometricLock = MutableStateFlow(false)
+
+            override suspend fun setBiometricLock(enabled: Boolean) {
+                biometricLock.value = enabled
+            }
         }
 
     private val languages =
@@ -108,4 +114,15 @@ class HomeViewModelTest {
         assertEquals(AppLanguage.EN, languages.applied)
         assertEquals(AppLanguage.EN, vm.language.value)
     }
+
+    @Test
+    fun `the biometric lock setting is stored and exposed`() =
+        runTest {
+            val vm = viewModel()
+            vm.biometricLock.test {
+                assertEquals(false, awaitItem())
+                vm.onIntent(HomeIntent.SetBiometricLock(true))
+                assertEquals(true, awaitItem())
+            }
+        }
 }

@@ -13,4 +13,9 @@ interface SettingsRepository {
     val permissionsIntroDone: Flow<Boolean>
 
     suspend fun setPermissionsIntroDone()
+
+    /** Ask for fingerprint/face (or the device PIN) when the app opens or returns after a while. */
+    val biometricLock: Flow<Boolean>
+
+    suspend fun setBiometricLock(enabled: Boolean)
 }
