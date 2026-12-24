@@ -9,6 +9,7 @@ import dev.juniorz.buscore.core.model.AppUpdate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface UpdateUiState {
@@ -55,7 +56,10 @@ sealed interface UpdateIntent {
     data object Dismiss : UpdateIntent
 }
 
-/** In-app update from the private portal (PROJECT_PROPOSAL §6.4): check on start (and daily). */
+/**
+ * In-app update from the private portal (PROJECT_PROPOSAL §6.4). The UI sends [UpdateIntent.Check]
+ * on every resume and periodically while the app is open.
+ */
 class UpdateViewModel(
     private val updates: UpdateRepository,
     private val installUpdate: InstallUpdateUseCase,
@@ -63,27 +67,45 @@ class UpdateViewModel(
     private val _state = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
     val state: StateFlow<UpdateUiState> = _state.asStateFlow()
 
-    init {
-        onIntent(UpdateIntent.Check)
-    }
-
     fun onIntent(intent: UpdateIntent) {
         when (intent) {
             UpdateIntent.Check ->
                 viewModelScope.launch {
-                    updates.check().onSuccess {
-                        _state.value =
-                            it?.let(UpdateUiState::Available) ?: UpdateUiState.Idle
-                    }
+                    updates.check().onSuccess { found -> _state.update { merge(it, found) } }
                 }
             UpdateIntent.Dismiss ->
-                (_state.value as? UpdateUiState.Available)?.takeUnless { it.update.mandatory }?.let {
-                    _state.value =
-                        it.copy(dismissed = true)
+                _state.update { cur ->
+                    val update = cur.update
+                    if (update == null ||
+                        update.mandatory ||
+                        cur is UpdateUiState.Downloading
+                    ) {
+                        cur
+                    } else {
+                        UpdateUiState.Available(update, dismissed = true)
+                    }
                 }
             UpdateIntent.Install -> install()
         }
     }
+
+    /**
+     * Keeps a running download and a "later" for the same version; otherwise takes the fresh result,
+     * whose short-lived download link replaces the old one.
+     */
+    private fun merge(
+        cur: UpdateUiState,
+        found: AppUpdate?,
+    ): UpdateUiState =
+        when {
+            cur is UpdateUiState.Downloading -> cur
+            found == null -> UpdateUiState.Idle
+            cur.update?.versionCode != found.versionCode -> UpdateUiState.Available(found)
+            cur is UpdateUiState.Available -> cur.copy(update = found)
+            cur is UpdateUiState.NeedsPermission -> cur.copy(update = found)
+            cur is UpdateUiState.Failed -> cur.copy(update = found)
+            else -> UpdateUiState.Available(found)
+        }
 
     private fun install() {
         val update = _state.value.update ?: return

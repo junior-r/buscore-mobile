@@ -7,6 +7,7 @@
     <string name="update_required">Update required</string>
     <string name="update_required_body">This version is no longer supported. Install BusCore %1$s to continue.</string>
     <string name="update_available">New version %1$s</string>
+    <string name="update_available_body">A new BusCore version is ready. It installs over this one and keeps your data.</string>
     <string name="update_downloading">Downloading and verifying…</string>
     <string name="update_permission">Allow installing apps from BusCore and try again.</string>
     <string name="update_open_settings">Open settings</string>

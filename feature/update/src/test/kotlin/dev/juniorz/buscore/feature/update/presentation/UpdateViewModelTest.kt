@@ -38,7 +38,7 @@ class UpdateViewModelTest {
     fun `a mandatory update blocks and cannot be dismissed`() =
         runTest {
             coEvery { updates.check() } returns Result.success(mandatory)
-            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer))
+            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer)).apply { onIntent(UpdateIntent.Check) }
             assertTrue(vm.state.value.blocking)
             vm.onIntent(UpdateIntent.Dismiss)
             assertTrue(vm.state.value.blocking)
@@ -49,7 +49,7 @@ class UpdateViewModelTest {
         runTest {
             coEvery { updates.check() } returns Result.success(mandatory.copy(mandatory = false))
             every { installer.canInstall() } returns false
-            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer))
+            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer)).apply { onIntent(UpdateIntent.Check) }
             vm.onIntent(UpdateIntent.Install)
             assertTrue(vm.state.value is UpdateUiState.NeedsPermission)
             coVerify(exactly = 0) { updates.download(any(), any()) }
@@ -61,9 +61,24 @@ class UpdateViewModelTest {
             coEvery { updates.check() } returns Result.success(mandatory.copy(mandatory = false))
             every { installer.canInstall() } returns true
             coEvery { updates.download(any(), any()) } returns Result.failure(AppException("CHECKSUM_MISMATCH"))
-            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer))
+            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer)).apply { onIntent(UpdateIntent.Check) }
             vm.onIntent(UpdateIntent.Install)
             assertEquals(UpdateUiState.Failed(mandatory.copy(mandatory = false), "CHECKSUM_MISMATCH"), vm.state.value)
             coVerify(exactly = 0) { installer.install(any()) }
+        }
+
+    @Test
+    fun `a later re-check keeps "later" for the same version and refreshes its link`() =
+        runTest {
+            val optional = mandatory.copy(mandatory = false)
+            coEvery { updates.check() } returns Result.success(optional)
+            val vm = UpdateViewModel(updates, InstallUpdateUseCase(updates, installer)).apply { onIntent(UpdateIntent.Check) }
+            vm.onIntent(UpdateIntent.Dismiss)
+            coEvery { updates.check() } returns Result.success(optional.copy(downloadPath = "/fresh"))
+            vm.onIntent(UpdateIntent.Check)
+            assertEquals(UpdateUiState.Available(optional.copy(downloadPath = "/fresh"), dismissed = true), vm.state.value)
+            coEvery { updates.check() } returns Result.success(optional.copy(versionCode = 44))
+            vm.onIntent(UpdateIntent.Check)
+            assertEquals(UpdateUiState.Available(optional.copy(versionCode = 44)), vm.state.value)
         }
 }
