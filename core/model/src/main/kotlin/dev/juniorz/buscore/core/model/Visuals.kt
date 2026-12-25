@@ -42,6 +42,8 @@ data class SessionVisual(
     val mermaid: String?,
     val timeline: List<TimelineSection>?,
     val components: List<KeyComponent>?,
+    /** Circuit kinds: the pieces and links behind the drawing (schematic and 3D board views). */
+    val graph: CircuitGraph?,
 ) {
     val generating: Boolean get() = status == VisualStatus.PENDING || status == VisualStatus.WAITING_QUOTA
 
@@ -60,6 +62,8 @@ data class KeyComponent(
     val name: String,
     /** Schematic symbol name (MOSFET_N, DIODE, …); unknown names draw a generic box. */
     val symbol: String,
+    /** Physical package in the parts catalog (TO_252, SOIC_8, …); null = default for the symbol. */
+    val pkg: String?,
     val partNumber: String?,
     val role: String,
     val whyCritical: String,
@@ -68,6 +72,32 @@ data class KeyComponent(
     val howToTest: String?,
     val quote: String,
     val startMs: Long,
+)
+
+/** A circuit as pieces and typed links; drawn by the offline circuit viewer. */
+data class CircuitGraph(
+    /** Power trees read top-down; the other graphs left to right. */
+    val topDown: Boolean,
+    val nodes: List<CircuitNode>,
+    val edges: List<CircuitEdge>,
+)
+
+data class CircuitNode(
+    val id: String,
+    val label: String,
+    /** RAIL, SIGNAL, IC, COMPONENT, CONNECTOR, STAGE, BLOCK. */
+    val type: String,
+    val symbol: String?,
+    val pkg: String?,
+    val voltage: String?,
+)
+
+data class CircuitEdge(
+    val from: String,
+    val to: String,
+    /** POWERS, SIGNAL, ENABLES, FEEDS, PART_OF. */
+    val type: String,
+    val label: String?,
 )
 
 data class VisualSuggestion(

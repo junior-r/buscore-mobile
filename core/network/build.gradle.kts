@@ -39,8 +39,24 @@ openApiGenerate {
     // instead of failing the whole response in installed app versions.
     additionalProperties.set(mapOf("enumUnknownDefaultCase" to "true"))
     // kotlinx.serialization has no built-in serializers for java.util.UUID / BigDecimal.
-    typeMappings.set(mapOf("UUID" to "kotlin.String", "number" to "kotlin.Double", "decimal" to "kotlin.Double"))
-    importMappings.set(mapOf("java.util.UUID" to "kotlin.String", "java.math.BigDecimal" to "kotlin.Double"))
+    // Free-form objects (passkey ceremony JSON) stay raw JSON: kotlinx.serialization cannot encode kotlin.Any.
+    typeMappings.set(
+        mapOf(
+            "UUID" to "kotlin.String",
+            "number" to "kotlin.Double",
+            "decimal" to "kotlin.Double",
+            "AnyType" to "JsonElement",
+        ),
+    )
+    importMappings.set(
+        mapOf(
+            "java.util.UUID" to "kotlin.String",
+            "java.math.BigDecimal" to "kotlin.Double",
+            "JsonElement" to "kotlinx.serialization.json.JsonElement",
+        ),
+    )
+    // `package` is a Kotlin keyword: the generator escapes it badly in enum serializer names.
+    nameMappings.set(mapOf("package" to "pkg"))
 }
 tasks.named("openApiGenerate") { dependsOn(normalizeContract) }
 

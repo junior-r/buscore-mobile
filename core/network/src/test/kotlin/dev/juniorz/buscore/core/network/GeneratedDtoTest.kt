@@ -172,8 +172,8 @@ class GeneratedDtoTest {
             json.decodeFromString<SchematicListOutput>(
                 """
                 {"items":[{"id":"01a20b49-e5e3-7d41-b011-0b2b050767c9","sessionId":"01a205b7-4f8b-79cb-827f-4ce48db3e81e",
-                 "kind":"SIMULATION","status":"READY","statusReason":null,"title":"Secuencia de encendido","focus":null,
-                 "graph":null,"mindMap":null,"diagnosticFlow":null,"timeline":null,"components":null,"simulation":{"schema":"sim.v1"},
+                 "kind":"FUTURE_KIND","status":"READY","statusReason":null,"statusCode":null,"title":"Secuencia de encendido","focus":null,
+                 "graph":null,"mindMap":null,"diagnosticFlow":null,"timeline":null,"components":null,"simulation":null,
                  "mermaid":null,"dot":null,"wavedrom":null,"retryAt":null,
                  "createdAt":"2026-11-24T02:02:02.085Z","updatedAt":"2026-11-24T02:02:11.799Z"}]}
                 """.trimIndent(),

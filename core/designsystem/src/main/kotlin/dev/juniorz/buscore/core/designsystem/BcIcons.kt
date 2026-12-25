@@ -326,6 +326,14 @@ object BcIcons {
             "M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
         )
     }
+    val Box: ImageVector by lazy {
+        icon(
+            "Box",
+            "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z",
+            "M3.3 7l8.7 5 8.7-5",
+            "M12 22V12",
+        )
+    }
     val Bell: ImageVector by lazy {
         icon(
             "Bell",

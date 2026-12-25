@@ -141,7 +141,13 @@ fun VisualsTab(
         )
     }
     expanded?.let { v ->
-        v.mermaid?.let { FullscreenDiagram(v.title ?: stringResource(kindName(v.kind)), it) { expanded = null } }
+        val title = v.title ?: stringResource(kindName(v.kind))
+        val graph = v.circuit
+        if (graph != null) {
+            CircuitDialog(title, CircuitScene.Circuit(graph)) { expanded = null }
+        } else {
+            v.mermaid?.let { FullscreenDiagram(title, it) { expanded = null } }
+        }
     }
 }
 
@@ -194,6 +200,9 @@ private fun SuggestionsCard(
     }
 }
 
+/** A circuit graph worth drawing as a schematic (has pieces). */
+private val SessionVisual.circuit get() = graph?.takeIf { it.nodes.isNotEmpty() }
+
 @Composable
 private fun VisualCard(
     visual: SessionVisual,
@@ -224,8 +233,10 @@ private fun VisualCard(
                     )
                 }
             }
-            if (visual.status == VisualStatus.READY && visual.mermaid != null) {
-                TextButton(onClick = onExpand) { Text(stringResource(R.string.visuals_expand)) }
+            if (visual.status == VisualStatus.READY && (visual.mermaid != null || visual.circuit != null)) {
+                TextButton(onClick = onExpand) {
+                    Text(stringResource(if (visual.circuit != null) R.string.circuit_open else R.string.visuals_expand))
+                }
             }
         }
         if (visual.status ==
@@ -241,6 +252,18 @@ private fun VisualCard(
         when {
             visual.timeline != null -> visual.timeline!!.forEach { TimelineRow(it, onSeek) }
             visual.components != null -> visual.components!!.forEach { ComponentCard(it, onSeek) }
+            visual.circuit != null ->
+                Box(Modifier.fillMaxWidth().height(300.dp).clip(MaterialTheme.shapes.small)) {
+                    // Circuits draw as a schematic with real symbols; a tap opens the viewer (schematic + 3D board).
+                    CircuitView(CircuitScene.Preview(visual.circuit!!), Modifier.fillMaxWidth().height(300.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(
+                                300.dp,
+                            ).clickable(onClickLabel = stringResource(R.string.circuit_open), onClick = onExpand),
+                    )
+                }
             visual.mermaid != null ->
                 Box(Modifier.fillMaxWidth().height(260.dp).clip(MaterialTheme.shapes.small)) {
                     MermaidView(visual.mermaid!!, Modifier.fillMaxWidth().height(260.dp))
@@ -319,6 +342,12 @@ private fun ComponentCard(
                 c.partNumber?.let { Text(it, style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
+        var show3d by remember { mutableStateOf(false) }
+        TextButton(onClick = { show3d = true }) {
+            Icon(BcIcons.Box, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(" " + stringResource(R.string.circuit_open_3d))
+        }
+        if (show3d) CircuitDialog(c.partNumber ?: c.name, CircuitScene.Part(c.pkg, c.symbol, c.partNumber ?: c.name)) { show3d = false }
         Field(R.string.component_role, c.role)
         Field(R.string.component_why, c.whyCritical)
         Field(R.string.component_values, c.typicalValues)

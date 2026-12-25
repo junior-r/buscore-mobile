@@ -30,7 +30,8 @@
        "segmentTo": 10,
        "quote": "Un MOSFET en corto del lado alto pone doce voltios directo en la CPU."
       },
-      "startMs": 40000
+      "startMs": 40000,
+      "package": null
      },
      {
       "name": "MOSFET del lado bajo",
@@ -46,7 +47,8 @@
        "segmentTo": 4,
        "quote": "Ojo con el tiempo muerto: ahí conduce el díodo de cuerpo del lado bajo."
       },
-      "startMs": 20000
+      "startMs": 20000,
+      "package": null
      },
      {
       "name": "Controlador PWM",
@@ -62,7 +64,8 @@
        "segmentTo": 2,
        "quote": "El controlador PWM decide cuánto tiempo conduce cada MOSFET."
       },
-      "startMs": 10000
+      "startMs": 10000,
+      "package": null
      },
      {
       "name": "Bobina de salida",
@@ -78,7 +81,8 @@
        "segmentTo": 3,
        "quote": "Cuando el lado alto conmuta, la corriente carga la bobina de salida."
       },
-      "startMs": 15000
+      "startMs": 15000,
+      "package": null
      },
      {
       "name": "Nodo de conmutación (switch node)",
@@ -94,7 +98,8 @@
        "segmentTo": 5,
        "quote": "Si medimos en el nodo de conmutación vamos a ver una onda cuadrada."
       },
-      "startMs": 25000
+      "startMs": 25000,
+      "package": null
      }
     ]
    },
@@ -103,7 +108,9 @@
    "wavedrom": null,
    "retryAt": null,
    "createdAt": "2026-11-27T03:59:19.757Z",
-   "updatedAt": "2026-11-27T03:59:34.895Z"
+   "updatedAt": "2026-11-27T03:59:34.895Z",
+   "statusCode": null,
+   "simulation": null
   },
   {
    "id": "01a21b28-4fe6-75dd-9545-7caf714bff4e",
@@ -173,7 +180,9 @@
    "wavedrom": null,
    "retryAt": null,
    "createdAt": "2026-11-27T03:59:16.455Z",
-   "updatedAt": "2026-11-27T03:59:26.725Z"
+   "updatedAt": "2026-11-27T03:59:26.725Z",
+   "statusCode": null,
+   "simulation": null
   },
   {
    "id": "01a21b27-a002-7b61-bfca-21439f46c07a",
@@ -312,7 +321,9 @@
    "wavedrom": null,
    "retryAt": null,
    "createdAt": "2026-11-27T03:58:31.427Z",
-   "updatedAt": "2026-11-27T03:58:40.796Z"
+   "updatedAt": "2026-11-27T03:58:40.796Z",
+   "statusCode": null,
+   "simulation": null
   },
   {
    "id": "01a20b49-e60e-7ddf-8633-ae07f925865a",
@@ -333,7 +344,11 @@
       "type": "BLOCK",
       "level": 0,
       "voltage": null,
-      "conceptName": "VRM phase"
+      "conceptName": "VRM phase",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "pwm_controller",
@@ -341,7 +356,11 @@
       "type": "IC",
       "level": 0,
       "voltage": null,
-      "conceptName": "PWM controller"
+      "conceptName": "PWM controller",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "high_side_mosfet",
@@ -349,7 +368,11 @@
       "type": "COMPONENT",
       "level": 0,
       "voltage": null,
-      "conceptName": "High-side MOSFET"
+      "conceptName": "High-side MOSFET",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "low_side_mosfet",
@@ -357,7 +380,11 @@
       "type": "COMPONENT",
       "level": 0,
       "voltage": null,
-      "conceptName": "Low-side MOSFET"
+      "conceptName": "Low-side MOSFET",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "switch_node",
@@ -365,7 +392,11 @@
       "type": "SIGNAL",
       "level": 0,
       "voltage": null,
-      "conceptName": "Switch node"
+      "conceptName": "Switch node",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "output_inductor",
@@ -373,7 +404,11 @@
       "type": "COMPONENT",
       "level": 0,
       "voltage": null,
-      "conceptName": "Output inductor"
+      "conceptName": "Output inductor",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "output_caps",
@@ -381,7 +416,11 @@
       "type": "COMPONENT",
       "level": 1,
       "voltage": null,
-      "conceptName": null
+      "conceptName": null,
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "vcore",
@@ -389,7 +428,11 @@
       "type": "RAIL",
       "level": 0,
       "voltage": "1.2 V",
-      "conceptName": "VCORE"
+      "conceptName": "VCORE",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "rail_12v",
@@ -397,7 +440,11 @@
       "type": "RAIL",
       "level": 1,
       "voltage": "12 V",
-      "conceptName": null
+      "conceptName": null,
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "dead_time",
@@ -405,7 +452,11 @@
       "type": "SIGNAL",
       "level": 2,
       "voltage": null,
-      "conceptName": "Dead time"
+      "conceptName": "Dead time",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "shorted_hs",
@@ -413,7 +464,11 @@
       "type": "COMPONENT",
       "level": 2,
       "voltage": null,
-      "conceptName": "Shorted high-side MOSFET"
+      "conceptName": "Shorted high-side MOSFET",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "res_check",
@@ -421,7 +476,11 @@
       "type": "COMPONENT",
       "level": 2,
       "voltage": null,
-      "conceptName": "Resistance to ground check"
+      "conceptName": "Resistance to ground check",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      }
     ],
     "edges": [
@@ -521,7 +580,9 @@
    "wavedrom": null,
    "retryAt": null,
    "createdAt": "2026-11-24T02:02:02.127Z",
-   "updatedAt": "2026-11-24T02:02:20.367Z"
+   "updatedAt": "2026-11-24T02:02:20.367Z",
+   "statusCode": null,
+   "simulation": null
   },
   {
    "id": "01a20b49-e5e3-7d41-b011-0b2b050767c9",
@@ -542,7 +603,11 @@
       "type": "RAIL",
       "level": 0,
       "voltage": "12 V",
-      "conceptName": null
+      "conceptName": null,
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "vrm",
@@ -550,7 +615,11 @@
       "type": "BLOCK",
       "level": 0,
       "voltage": null,
-      "conceptName": "VRM"
+      "conceptName": "VRM",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "vrm_phase",
@@ -558,7 +627,11 @@
       "type": "STAGE",
       "level": 1,
       "voltage": null,
-      "conceptName": "VRM phase"
+      "conceptName": "VRM phase",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "pwm_controller",
@@ -566,7 +639,11 @@
       "type": "IC",
       "level": 1,
       "voltage": null,
-      "conceptName": "PWM controller"
+      "conceptName": "PWM controller",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "high_side",
@@ -574,7 +651,11 @@
       "type": "COMPONENT",
       "level": 1,
       "voltage": null,
-      "conceptName": "High-side MOSFET"
+      "conceptName": "High-side MOSFET",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "low_side",
@@ -582,7 +663,11 @@
       "type": "COMPONENT",
       "level": 1,
       "voltage": null,
-      "conceptName": "Low-side MOSFET"
+      "conceptName": "Low-side MOSFET",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "switch_node",
@@ -590,7 +675,11 @@
       "type": "SIGNAL",
       "level": 1,
       "voltage": null,
-      "conceptName": "Switch node"
+      "conceptName": "Switch node",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "output_inductor",
@@ -598,7 +687,11 @@
       "type": "COMPONENT",
       "level": 1,
       "voltage": null,
-      "conceptName": "Output inductor"
+      "conceptName": "Output inductor",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "output_caps",
@@ -606,7 +699,11 @@
       "type": "COMPONENT",
       "level": 1,
       "voltage": null,
-      "conceptName": null
+      "conceptName": null,
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "vcore",
@@ -614,7 +711,11 @@
       "type": "RAIL",
       "level": 0,
       "voltage": "1.2 V",
-      "conceptName": "VCORE"
+      "conceptName": "VCORE",
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      },
      {
       "id": "cpu",
@@ -622,7 +723,11 @@
       "type": "BLOCK",
       "level": 0,
       "voltage": null,
-      "conceptName": null
+      "conceptName": null,
+      "symbol": null,
+      "package": null,
+      "evidence": null,
+      "startMs": null
      }
     ],
     "edges": [
@@ -710,7 +815,9 @@
    "wavedrom": null,
    "retryAt": null,
    "createdAt": "2026-11-24T02:02:02.085Z",
-   "updatedAt": "2026-11-24T02:02:11.799Z"
+   "updatedAt": "2026-11-24T02:02:11.799Z",
+   "statusCode": null,
+   "simulation": null
   }
  ]
 }
