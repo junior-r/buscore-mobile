@@ -2,6 +2,9 @@ package dev.juniorz.buscore.core.data.visuals
 
 import dev.juniorz.buscore.core.domain.VisualsRepository
 import dev.juniorz.buscore.core.model.AppException
+import dev.juniorz.buscore.core.model.CircuitEdge
+import dev.juniorz.buscore.core.model.CircuitGraph
+import dev.juniorz.buscore.core.model.CircuitNode
 import dev.juniorz.buscore.core.model.ConceptMapData
 import dev.juniorz.buscore.core.model.ConceptMapEdge
 import dev.juniorz.buscore.core.model.ConceptMapNode
@@ -82,6 +85,7 @@ internal fun SchematicListOutputItemsInner.toModel(): SessionVisual {
             mermaid = null,
             timeline = null,
             components = null,
+            graph = null,
         )
     }
     return SessionVisual(
@@ -101,6 +105,7 @@ internal fun SchematicListOutputItemsInner.toModel(): SessionVisual {
                 KeyComponent(
                     name = it.name,
                     symbol = it.symbol.value,
+                    pkg = it.pkg?.value,
                     partNumber = it.partNumber,
                     role = it.role,
                     whyCritical = it.whyCritical,
@@ -109,6 +114,14 @@ internal fun SchematicListOutputItemsInner.toModel(): SessionVisual {
                     howToTest = it.howToTest,
                     quote = it.evidence.quote,
                     startMs = it.startMs.toLong(),
+                )
+            },
+        graph =
+            graph?.let { g ->
+                CircuitGraph(
+                    topDown = g.kind.value == VisualKind.POWER_TREE.name,
+                    nodes = g.nodes.map { CircuitNode(it.id, it.label, it.type.value, it.symbol?.value, it.pkg?.value, it.voltage) },
+                    edges = g.edges.map { CircuitEdge(it.from, it.to, it.type.value, it.label) },
                 )
             },
     )

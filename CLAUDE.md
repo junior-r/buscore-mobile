@@ -167,6 +167,17 @@ Rules (Konsist tests enforce them):
   as web); timeline rows and component quotes seek the player. The concept map is Mermaid built
   by `conceptMapMermaid` (core:domain). Owners/admins (`UserProfile.canRequestVisuals`, permission
   `system:read`) get the picker sheet (every kind with what/example + focus) and suggestions.
+  Circuit graphs (`SessionVisual.graph`, `CircuitGraph`) draw in the offline circuit viewer
+  (`CircuitView`, `assets/circuit`: `circuit.js` + bundled three.js 0.188 and dagre 3.1.3, both MIT,
+  same versions as web): the card shows the schematic with real symbols (MOSFET, coil, capacitor…,
+  net tags, chips; old visuals without `symbol` get one guessed from the name); "Ver circuito"
+  opens `CircuitDialog` with Esquema | Placa 3D (packages on a PCB, copper traces) and a tapped
+  piece opens its part in 3D (rotate, explode, X-ray, what each part is). Key components get
+  "Ver en 3D". Shapes come from the backend's `contracts/parts.v1.json` (pulled with the contract,
+  written as `assets/circuit/parts.js`). Data goes in as JSON (`jsString`), texts are set as
+  `textContent`; the page gets its height from Compose (`vh` is 0 in a WebView measured late).
+  Generator: `package` is mapped to `pkg` (`nameMappings`, Kotlin keyword) and free-form objects to
+  `JsonElement`.
   Kinds a newer backend adds (e.g. `SIMULATION`) are listed with their title and status plus a
   "open it in the web app" notice (`SessionVisual.kind == null`); their suggestions are skipped.
   Generated enums use `enumUnknownDefaultCase` (`additionalProperties`; `configOptions` ignores

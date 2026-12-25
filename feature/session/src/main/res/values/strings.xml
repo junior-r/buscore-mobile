@@ -126,4 +126,28 @@
         <item quantity="one">%d audio antes que este</item>
         <item quantity="other">%d audios antes que este</item>
     </plurals>
+    <string name="circuit_schematic">Esquema</string>
+    <string name="circuit_board">Placa 3D</string>
+    <string name="circuit_back">Volver</string>
+    <string name="circuit_open_3d">Ver en 3D</string>
+    <string name="circuit_explode">Despiece</string>
+    <string name="circuit_xray">Rayos X</string>
+    <string name="circuit_inside">interna</string>
+    <string name="circuit_pick_hint">Toca una parte para ver qué es y para qué sirve.</string>
+    <string name="circuit_board_hint">Los componentes pequeños se muestran agrandados; las pistas de cobre siguen las conexiones del esquema.</string>
+    <string name="circuit_no_webgl">Este dispositivo no puede mostrar 3D.</string>
+    <string name="circuit_hint">Toca una pieza · arrastra para girar · pellizca para acercar</string>
+    <string name="circuit_open">Ver circuito</string>
+    <string name="circuit_wire_powers">Alimentación</string>
+    <string name="circuit_wire_signal">Señal</string>
+    <string name="circuit_wire_enables">Habilita</string>
+    <string name="circuit_wire_feeds">Realimenta</string>
+    <string name="circuit_wire_part_of">Forma parte de</string>
+    <string name="circuit_type_rail">Riel</string>
+    <string name="circuit_type_signal">Señal</string>
+    <string name="circuit_type_ic">Circuito integrado</string>
+    <string name="circuit_type_component">Componente</string>
+    <string name="circuit_type_connector">Conector</string>
+    <string name="circuit_type_stage">Etapa</string>
+    <string name="circuit_type_block">Bloque</string>
 </resources>

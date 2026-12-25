@@ -126,4 +126,28 @@
         <item quantity="one">%d audio ahead of this one</item>
         <item quantity="other">%d audios ahead of this one</item>
     </plurals>
+    <string name="circuit_schematic">Schematic</string>
+    <string name="circuit_board">3D board</string>
+    <string name="circuit_back">Back</string>
+    <string name="circuit_open_3d">View in 3D</string>
+    <string name="circuit_explode">Explode</string>
+    <string name="circuit_xray">X-ray</string>
+    <string name="circuit_inside">inside</string>
+    <string name="circuit_pick_hint">Tap a part to see what it is and what it does.</string>
+    <string name="circuit_board_hint">Small parts are shown enlarged; copper traces follow the schematic links.</string>
+    <string name="circuit_no_webgl">This device cannot show 3D.</string>
+    <string name="circuit_hint">Tap a piece · drag to rotate · pinch to zoom</string>
+    <string name="circuit_open">Open circuit</string>
+    <string name="circuit_wire_powers">Power</string>
+    <string name="circuit_wire_signal">Signal</string>
+    <string name="circuit_wire_enables">Enables</string>
+    <string name="circuit_wire_feeds">Feeds back</string>
+    <string name="circuit_wire_part_of">Part of</string>
+    <string name="circuit_type_rail">Rail</string>
+    <string name="circuit_type_signal">Signal</string>
+    <string name="circuit_type_ic">Integrated circuit</string>
+    <string name="circuit_type_component">Component</string>
+    <string name="circuit_type_connector">Connector</string>
+    <string name="circuit_type_stage">Stage</string>
+    <string name="circuit_type_block">Block</string>
 </resources>
