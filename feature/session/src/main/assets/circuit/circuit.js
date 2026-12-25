@@ -232,7 +232,8 @@
   function schematic(root, graph, onPick) {
     var L = layout(graph);
     var box = el('div', { class: 'schem' }, root);
-    var svg = el('svg:svg', { viewBox: '0 0 ' + L.width + ' ' + L.height, width: L.width, height: L.height, role: 'img' }, box);
+    // role group (not img): an img hides the tappable pieces from TalkBack.
+    var svg = el('svg:svg', { viewBox: '0 0 ' + L.width + ' ' + L.height, width: L.width, height: L.height, role: 'group', 'aria-label': T.schematic }, box);
     var wires = el('svg:g', {}, svg);
     var starts = {};
     L.edges.forEach(function (e) {
@@ -250,6 +251,7 @@
       var g = drawGlyph(svg, b, L.tb);
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', b.node.label);
+      g.setAttribute('tabindex', '0');
       var ring = el('svg:rect', { x: b.art.x - 6, y: b.art.y - 6, width: b.art.w + 12, height: b.art.h + 12, rx: 10, fill: 'none', stroke: 'none', 'stroke-width': 2 }, g);
       g.addEventListener('click', function () {
         if (selected) selected.setAttribute('stroke', 'none');
