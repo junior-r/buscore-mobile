@@ -278,7 +278,13 @@
 
   /* ---------- 3D ---------- */
 
+  /* Geometries are shared by every built part with the same shape (bounded: the catalog is fixed). */
+  var GEOS = {};
   function geometry(s) {
+    var key = JSON.stringify([s.kind, s.size, s.r, s.r2, s.h, s.tube, s.axis]);
+    return GEOS[key] || (GEOS[key] = newGeometry(s));
+  }
+  function newGeometry(s) {
     var g;
     if (s.kind === 'box') return new THREE.BoxGeometry(s.size[0], s.size[1], s.size[2]);
     if (s.kind === 'cylinder') {
@@ -327,12 +333,15 @@
         var geo = geometry(s);
         var n = s.repeat ? s.repeat.count : 1;
         var step = s.repeat ? s.repeat.step : [0, 0, 0];
-        for (var i = 0; i < n; i++) {
-          var mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(s.at[0] + step[0] * i, s.at[1] + step[1] * i, s.at[2] + step[2] * i);
-          mesh.userData = { partId: p.id };
-          group.add(mesh);
-        }
+        // Repeated shapes (pins, pads, balls) are one instanced draw call.
+        var mesh = n > 1 ? new THREE.InstancedMesh(geo, mat, n) : new THREE.Mesh(geo, mat);
+        if (n > 1) {
+          var m4 = new THREE.Matrix4();
+          for (var i = 0; i < n; i++) mesh.setMatrixAt(i, m4.makeTranslation(s.at[0] + step[0] * i, s.at[1] + step[1] * i, s.at[2] + step[2] * i));
+          mesh.computeBoundingSphere();
+        } else mesh.position.set(s.at[0], s.at[1], s.at[2]);
+        mesh.userData = { partId: p.id };
+        group.add(mesh);
       });
       root.add(group);
     });
@@ -365,14 +374,15 @@
   }
 
   function stage(root) {
-    var canvas = el('canvas', { class: 'gl' }, root);
+    var wrap = el('div', { class: 'stage' }, root);
+    var canvas = el('canvas', { class: 'gl' }, wrap);
     // The app passes its height in CSS px (vh is unreliable in WebViews): 3D gets most of it.
     if (H > 500) canvas.style.height = Math.round(H * 0.62) + 'px';
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
     } catch (e) {
-      root.removeChild(canvas);
+      root.removeChild(wrap);
       text(el('p', { class: 'note' }, root), T.noWebgl);
       return null;
     }
@@ -391,7 +401,7 @@
     var controls = new THREE.OrbitControls(camera, canvas);
     controls.enableDamping = false;
     var s = {
-      scene: scene, camera: camera, controls: controls, renderer: renderer, canvas: canvas, after: null,
+      scene: scene, camera: camera, controls: controls, renderer: renderer, canvas: canvas, wrap: wrap, after: null,
       render: function () {
         var w = canvas.clientWidth, h = canvas.clientHeight;
         if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
@@ -419,6 +429,14 @@
     s.controls.maxDistance = dist * 3;
     s.controls.update();
     s.render();
+  }
+  /* Screen point → point on the ground (y = 0) in `space`'s local coordinates. */
+  function ground(s, space, clientX, clientY) {
+    var r = s.canvas.getBoundingClientRect();
+    var ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), s.camera);
+    var hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+    return hit ? space.worldToLocal(hit) : null;
   }
   function picker(s, objects, onPick) {
     var ray = new THREE.Raycaster();
@@ -471,6 +489,47 @@
     });
     root.appendChild(about);
     picker(s, [part], function (o) { show(o ? o.userData.partId : null); });
+    // Exploded-view callouts: a tag per visible part at the left or right edge, leader line to it.
+    var svg = el('svg:svg', { class: 'ov', 'aria-hidden': 'true' }, s.wrap);
+    var calls = recipe.parts.map(function (p) {
+      var line = el('svg:polyline', { fill: 'none', 'stroke-width': 1.25 }, svg);
+      var dot = el('svg:circle', { r: 3 }, svg);
+      var tag = text(el('button', { type: 'button', class: 'tag call', tabindex: '-1' }, s.wrap), local(p.name));
+      tag.addEventListener('click', function () { show(p.id); });
+      return { p: p, line: line, dot: dot, tag: tag };
+    });
+    var box = new THREE.Box3(), c = new THREE.Vector3();
+    s.after = function () {
+      var w = s.canvas.clientWidth, h = s.canvas.clientHeight;
+      var shown = [];
+      calls.forEach(function (k) {
+        var on = !k.p.inner || view.explode >= 0.5 || view.xray;
+        [k.line, k.dot, k.tag].forEach(function (e) { e.style.display = on ? '' : 'none'; });
+        if (!on) return;
+        var g = part.children.filter(function (x) { return x.userData.partId === k.p.id; })[0];
+        box.setFromObject(g).getCenter(c).project(s.camera);
+        k.x = ((c.x + 1) / 2) * w;
+        k.y = ((1 - c.y) / 2) * h;
+        var lit = view.highlight === k.p.id ? C.accent : C.muted;
+        k.line.setAttribute('stroke', lit);
+        k.dot.setAttribute('fill', lit);
+        k.tag.setAttribute('aria-pressed', String(view.highlight === k.p.id));
+        shown.push(k);
+      });
+      [true, false].forEach(function (left) {
+        var next = 8;
+        shown.filter(function (k) { return k.x < w / 2 === left; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (k) {
+          var y = Math.max(next, Math.min(k.y - 9, h - 26));
+          next = y + 24;
+          var tw = k.tag.offsetWidth, x = left ? 6 : w - 6 - tw;
+          k.tag.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+          var ex = left ? x + tw : x, ey = y + k.tag.offsetHeight / 2, knee = left ? ex + 12 : ex - 12;
+          k.line.setAttribute('points', ex + ',' + ey + ' ' + knee + ',' + ey + ' ' + k.x + ',' + k.y);
+          k.dot.setAttribute('cx', k.x);
+          k.dot.setAttribute('cy', k.y);
+        });
+      });
+    };
     var b = recipe.bounds;
     applyView(part, view);
     show(null);
@@ -493,8 +552,7 @@
     pcb.position.y = -0.8;
     world.add(pcb);
     var parts = {};
-    var labels = el('div', { class: 'labels' }, root);
-    var tags = [];
+    var labels = el('div', { class: 'labels' }, s.wrap);
     var pickables = [];
     L.boxes.forEach(function (b) {
       var pkg = packageOf(b.node);
@@ -503,50 +561,144 @@
       var x = (b.art.x + b.art.w / 2) * MM - L.width * MM * 0.5;
       var z = (b.art.y + b.art.h / 2) * MM - L.height * MM * 0.5;
       var obj = buildPart(pkg, b.node.label);
-      obj.position.set(x, 0, z);
       obj.scale.setScalar(scale);
-      obj.userData.node = b.node;
       obj.traverse(function (o) { o.userData.node = b.node; });
       world.add(obj);
       pickables.push(obj);
-      parts[b.node.id] = { x: x, z: z, pads: r.pads.map(function (p) { return [x + p[0] * scale, z + p[1] * scale]; }) };
       var tag = text(el('button', { type: 'button', class: 'tag' }, labels), b.node.label);
-      tag.addEventListener('click', function () { onPick(b.node); });
-      tags.push({ el: tag, at: new THREE.Vector3(x, r.bounds[1] * scale + 1.5, z) });
+      parts[b.node.id] = { node: b.node, obj: obj, recipe: r, scale: scale, home: [x, z], x: x, z: z, rot: 0, tag: tag };
+      tag.addEventListener('click', function () { if (!dragged) select(b.node.id); });
+      // Drag a part by its label (small parts are hard to grab).
+      tag.addEventListener('pointerdown', function (e) { startDrag(b.node.id, e); });
     });
-    function nearest(pads, to) {
-      return pads.reduce(function (best, p) { return (p[0] - to[0]) ** 2 + (p[1] - to[1]) ** 2 < (best[0] - to[0]) ** 2 + (best[1] - to[1]) ** 2 ? p : best; });
+    var selected = null, dragged = false, moves = 0;
+    var tools = el('div', { class: 'tools' }, s.wrap);
+    var turnBtn = text(el('button', { type: 'button' }, tools), T.rotate);
+    var resetBtn = text(el('button', { type: 'button' }, tools), T.resetPieces);
+    function syncTools() {
+      turnBtn.style.display = selected ? '' : 'none';
+      resetBtn.style.display = moves ? '' : 'none';
     }
-    L.edges.forEach(function (e) {
-      var a = parts[e.from], b = parts[e.to];
-      if (!a || !b) return;
-      var p0 = nearest(a.pads, [b.x, b.z]), p1 = nearest(b.pads, [a.x, a.z]);
-      var pts = L.tb ? [p0, [p0[0], (p0[1] + p1[1]) / 2], [p1[0], (p0[1] + p1[1]) / 2], p1] : [p0, [(p0[0] + p1[0]) / 2, p0[1]], [(p0[0] + p1[0]) / 2, p1[1]], p1];
-      var width = e.type === 'POWERS' ? 1.4 : 0.6;
-      var color = e.type === 'SIGNAL' || e.type === 'ENABLES' ? C.info : C.warn;
-      var mat = new THREE.MeshStandardMaterial({ color: '#c47a35', metalness: 0.7, roughness: 0.35, emissive: color, emissiveIntensity: 0.15 });
-      for (var i = 1; i < pts.length; i++) {
-        var dx = pts[i][0] - pts[i - 1][0], dz = pts[i][1] - pts[i - 1][1];
-        var len = Math.hypot(dx, dz);
-        if (len < 1e-3) continue;
-        var seg = new THREE.Mesh(new THREE.BoxGeometry(dx ? len + width : width, 0.08, dz ? len + width : width), mat);
-        seg.position.set((pts[i][0] + pts[i - 1][0]) / 2, 0.04, (pts[i][1] + pts[i - 1][1]) / 2);
-        world.add(seg);
-      }
+    turnBtn.addEventListener('click', function () { var p = parts[selected]; if (p) { p.rot = (p.rot + 1) % 4; moves++; place(); } });
+    resetBtn.addEventListener('click', function () {
+      Object.keys(parts).forEach(function (id) { var p = parts[id]; p.x = p.home[0]; p.z = p.home[1]; p.rot = 0; });
+      moves = 0;
+      place();
     });
+    function select(id) { selected = id; syncTools(); onPick(parts[id].node); }
+
+    /* Pads in board mm for a part where it is now (turned by quarter turns like rotation.y). */
+    function pads(p) {
+      var a = (p.rot * Math.PI) / 2, cs = Math.round(Math.cos(a)), sn = Math.round(Math.sin(a));
+      return p.recipe.pads.map(function (q) {
+        var px = q[0] * p.scale, pz = q[1] * p.scale;
+        return [p.x + px * cs + pz * sn, p.z - px * sn + pz * cs];
+      });
+    }
+    function nearest(list, to) {
+      return list.reduce(function (best, p) { return (p[0] - to[0]) ** 2 + (p[1] - to[1]) ** 2 < (best[0] - to[0]) ** 2 + (best[1] - to[1]) ** 2 ? p : best; });
+    }
+    // Copper: one unit box scaled per run, one material per wire type (no per-move allocation).
+    var unit = new THREE.BoxGeometry(1, 1, 1);
+    var copper = {};
+    function copperFor(type) {
+      var color = type === 'SIGNAL' || type === 'ENABLES' ? C.info : C.warn;
+      return copper[type] || (copper[type] = new THREE.MeshStandardMaterial({ color: '#c47a35', metalness: 0.7, roughness: 0.35, emissive: color, emissiveIntensity: 0.15 }));
+    }
+    var traces = new THREE.Group();
+    world.add(traces);
+    function place() {
+      Object.keys(parts).forEach(function (id) {
+        var p = parts[id];
+        p.obj.position.set(p.x, 0, p.z);
+        p.obj.rotation.y = (p.rot * Math.PI) / 2;
+      });
+      while (traces.children.length) traces.remove(traces.children[0]);
+      L.edges.forEach(function (e) {
+        var a = parts[e.from], b = parts[e.to];
+        if (!a || !b) return;
+        var p0 = nearest(pads(a), [b.x, b.z]), p1 = nearest(pads(b), [a.x, a.z]);
+        var pts = L.tb ? [p0, [p0[0], (p0[1] + p1[1]) / 2], [p1[0], (p0[1] + p1[1]) / 2], p1] : [p0, [(p0[0] + p1[0]) / 2, p0[1]], [(p0[0] + p1[0]) / 2, p1[1]], p1];
+        var width = e.type === 'POWERS' ? 1.4 : 0.6;
+        for (var i = 1; i < pts.length; i++) {
+          var dx = pts[i][0] - pts[i - 1][0], dz = pts[i][1] - pts[i - 1][1];
+          var len = Math.hypot(dx, dz);
+          if (len < 1e-3) continue;
+          var seg = new THREE.Mesh(unit, copperFor(e.type));
+          seg.scale.set(Math.abs(dx) > 1e-3 ? len + width : width, 0.08, Math.abs(dz) > 1e-3 ? len + width : width);
+          seg.position.set((pts[i][0] + pts[i - 1][0]) / 2, 0.04, (pts[i][1] + pts[i - 1][1]) / 2);
+          traces.add(seg);
+        }
+      });
+      syncTools();
+      s.render();
+    }
+
+    /* Dragging a part (by its body or label) moves it over the board; orbit pauses meanwhile. */
+    var drag = null;
+    function startDrag(id, e) {
+      var at = ground(s, world, e.clientX, e.clientY);
+      if (!at) return;
+      drag = { id: id, dx: parts[id].x - at.x, dz: parts[id].z - at.z, x0: e.clientX, y0: e.clientY, onCanvas: e.target === s.canvas };
+      dragged = false;
+      s.controls.enabled = false;
+    }
+    var ray = new THREE.Raycaster();
+    // Capture phase on the wrapper: runs before OrbitControls' own pointerdown on the canvas.
+    s.wrap.addEventListener('pointerdown', function (e) {
+      if (e.target !== s.canvas) return;
+      var r = s.canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), s.camera);
+      var hit = ray.intersectObjects(pickables, true)[0];
+      if (hit && hit.object.userData.node) startDrag(hit.object.userData.node.id, e);
+    }, true);
+    window.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!dragged && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      dragged = true;
+      var at = ground(s, world, e.clientX, e.clientY);
+      if (!at) return;
+      var p = parts[drag.id];
+      p.x = Math.max(-bw / 2 + 3, Math.min(bw / 2 - 3, at.x + drag.dx));
+      p.z = Math.max(-bd / 2 + 3, Math.min(bd / 2 - 3, at.z + drag.dz));
+      moves++;
+      place();
+    });
+    window.addEventListener('pointerup', function () {
+      if (!drag) return;
+      // A tap on a part's body selects it (a tap on its label is handled by the click).
+      if (dragged || drag.onCanvas) select(drag.id);
+      drag = null;
+      s.controls.enabled = true;
+      // The tap that ends a drag is not a click on the label.
+      setTimeout(function () { dragged = false; }, 0);
+    });
+    place();
     if (turned) world.rotation.y = Math.PI / 2;
-    // Labels float over their parts (HTML, so they stay crisp and tappable).
+    // Labels float over their parts (HTML, crisp and tappable); a label that would cover one
+    // already placed (nearer first) is lifted above it.
     var v = new THREE.Vector3();
     s.after = function () {
       world.updateMatrixWorld();
       var w = s.canvas.clientWidth, h = s.canvas.clientHeight;
-      tags.forEach(function (t) {
-        v.copy(t.at).applyMatrix4(world.matrixWorld).project(s.camera);
-        t.el.style.transform = 'translate(-50%,-100%) translate(' + ((v.x + 1) / 2) * w + 'px,' + ((1 - v.y) / 2) * h + 'px)';
-        t.el.style.display = v.z < 1 ? '' : 'none';
+      var placed = [];
+      Object.keys(parts).map(function (id) {
+        var p = parts[id];
+        v.set(p.x, p.recipe.bounds[1] * p.scale + 1.5, p.z).applyMatrix4(world.matrixWorld).project(s.camera);
+        return { p: p, x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h, depth: v.z };
+      }).sort(function (a, b) { return a.depth - b.depth; }).forEach(function (it) {
+        var el2 = it.p.tag, tw = el2.offsetWidth, th = el2.offsetHeight, y = it.y;
+        for (var tries = 0; tries < 6; tries++) {
+          var clash = placed.filter(function (q) { return Math.abs(q.x - it.x) < (q.w + tw) / 2 + 2 && Math.abs(q.y - y) < th + 2; })[0];
+          if (!clash) break;
+          y = clash.y - th - 3;
+        }
+        placed.push({ x: it.x, y: y, w: tw });
+        el2.style.transform = 'translate(-50%,-100%) translate(' + it.x + 'px,' + y + 'px)';
+        el2.style.display = it.depth < 1 ? '' : 'none';
+        el2.setAttribute('aria-pressed', String(selected === it.p.node.id));
       });
     };
-    picker(s, pickables, function (o) { if (o && o.userData.node) onPick(o.userData.node); });
     s.controls.maxPolarAngle = Math.PI / 2.15;
     fit(s, turned ? bd : bw, turned ? bw : bd, 4, 0.95);
   }

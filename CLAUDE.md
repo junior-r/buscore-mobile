@@ -172,7 +172,9 @@ Rules (Konsist tests enforce them):
   same versions as web): the card shows the schematic with real symbols (MOSFET, coil, capacitor…,
   net tags, chips; old visuals without `symbol` get one guessed from the name); "Ver circuito"
   opens `CircuitDialog` with Esquema | Placa 3D (packages on a PCB, copper traces) and a tapped
-  piece opens its part in 3D (rotate, explode, X-ray, what each part is). Key components get
+  piece opens its part in 3D (rotate, explode, X-ray, what each part is; callouts with leader lines).
+  On the board a piece can be dragged (body or label; orbit pauses) and turned 90°, traces follow;
+  labels never overlap. Geometries are shared and repeated shapes instanced (same as web). Key components get
   "Ver en 3D". Shapes come from the backend's `contracts/parts.v1.json` (pulled with the contract,
   written as `assets/circuit/parts.js`). Data goes in as JSON (`jsString`), texts are set as
   `textContent`; the page gets its height from Compose (`vh` is 0 in a WebView measured late).

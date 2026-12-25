@@ -121,6 +121,8 @@ private fun viewerOptions(
             .put("inside", stringResource(R.string.circuit_inside))
             .put("pickHint", stringResource(R.string.circuit_pick_hint))
             .put("boardHint", stringResource(R.string.circuit_board_hint))
+            .put("rotate", stringResource(R.string.circuit_rotate))
+            .put("resetPieces", stringResource(R.string.circuit_reset_pieces))
             .put("noWebgl", stringResource(R.string.circuit_no_webgl))
             .put("wire", wire)
             .put("type", type)
@@ -171,8 +173,12 @@ private fun circuitPage(
     button[aria-pressed=true]{background:${c.getString("accent")};color:${c.getString("onAccent")};border-color:${c.getString("accent")}}
     .body{display:flex;flex-direction:column;gap:10px;position:relative;flex:1}
     .gl{width:100%;height:340px;border-radius:10px;touch-action:none;display:block}
+    .stage{position:relative}
+    .ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
     .labels{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none}
-    .tag{position:absolute;left:0;top:0;pointer-events:auto;padding:1px 6px;min-height:0;font:10px monospace;white-space:nowrap;opacity:.92}
+    .tag{position:absolute;left:0;top:0;pointer-events:auto;padding:1px 6px;min-height:0;font:10px monospace;white-space:nowrap;opacity:.92;touch-action:none;user-select:none}
+    .tag.call{font:11px sans-serif;max-width:42%;overflow:hidden;text-overflow:ellipsis;opacity:.95}
+    .tools{position:absolute;left:6px;top:6px;display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:4px 10px;font-size:12px}
     .bar{display:flex;align-items:center;gap:10px}.bar input{flex:1;accent-color:${c.getString("accent")}}
     .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:6px 10px;min-height:36px;font-size:13px}
     .card,.about{background:${c.getString("surface2")};border-radius:10px;padding:12px;margin:0}

@@ -134,7 +134,9 @@
     <string name="circuit_xray">X-ray</string>
     <string name="circuit_inside">inside</string>
     <string name="circuit_pick_hint">Tap a part to see what it is and what it does.</string>
-    <string name="circuit_board_hint">Small parts are shown enlarged; copper traces follow the schematic links.</string>
+    <string name="circuit_board_hint">Small parts are shown enlarged; copper traces follow the schematic links. Drag a piece (or its label) to move it; tap it and use “Turn 90°”.</string>
+    <string name="circuit_rotate">Turn 90°</string>
+    <string name="circuit_reset_pieces">Back to the schematic layout</string>
     <string name="circuit_no_webgl">This device cannot show 3D.</string>
     <string name="circuit_hint">Tap a piece · drag to rotate · pinch to zoom</string>
     <string name="circuit_open">Open circuit</string>
