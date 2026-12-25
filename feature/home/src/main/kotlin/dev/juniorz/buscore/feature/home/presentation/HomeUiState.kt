@@ -22,6 +22,11 @@ sealed interface HomeIntent {
         val mode: ThemeMode,
     ) : HomeIntent
 
+    /** Sent only after the system prompt succeeded (turning on) or at once (turning off). */
+    data class SetBiometricLock(
+        val enabled: Boolean,
+    ) : HomeIntent
+
     data class SetLanguage(
         val language: AppLanguage,
     ) : HomeIntent

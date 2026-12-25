@@ -30,8 +30,16 @@ class DataStoreSettingsRepository(
         prefs.edit { it[PERMISSIONS_INTRO] = true }
     }
 
+    override val biometricLock: Flow<Boolean> =
+        prefs.data.map { it[BIOMETRIC_LOCK] == true }.distinctUntilChanged()
+
+    override suspend fun setBiometricLock(enabled: Boolean) {
+        prefs.edit { it[BIOMETRIC_LOCK] = enabled }
+    }
+
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
         val PERMISSIONS_INTRO = booleanPreferencesKey("permissions_intro_done")
+        val BIOMETRIC_LOCK = booleanPreferencesKey("biometric_lock")
     }
 }

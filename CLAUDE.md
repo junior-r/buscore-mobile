@@ -185,6 +185,17 @@ Rules (Konsist tests enforce them):
 - **First run:** `PermissionsIntro` (app) lists mic, camera, notifications (13+) and "install
   updates" with reasons and asks the runtime ones at once; shown once
   (`SettingsRepository.permissionsIntroDone`). Features still check their own permission.
+- **Biometric lock (opt-in, "Cuenta" → "Bloquear con huella o rostro"):** a local app lock, not a
+  server login. `SettingsRepository.biometricLock` (DataStore, per device); rules in
+  `AppLock` (core:domain): locked on cold start, again after 30 s in the background, never right
+  after turning it on or after a password sign-in. `AppLockGate` (app) hides the signed-in UI
+  (saved navigation state comes back on unlock); background uploads and review sync keep running,
+  tokens are not bound to the prompt. `rememberDeviceUnlock` (core:designsystem,
+  `androidx.biometric` 1.4.0, Apache-2.0): `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` (API 30+),
+  `BIOMETRIC_WEAK | DEVICE_CREDENTIAL` on API 29; turning it on requires one successful prompt; no
+  screen lock on the phone → the switch is disabled and an enabled lock opens without a check.
+  Android passkeys (Credential Manager) were not used: they need Google Password Manager and
+  `assetlinks.json`. Emulator QA: `adb shell locksettings set-pin 1234`, then type the PIN.
 - **Bottom bar:** the tab that owns the top screen is selected (Photos/Camera → Grabar);
   re-tapping it pops to its root (`AppRoot`).
 

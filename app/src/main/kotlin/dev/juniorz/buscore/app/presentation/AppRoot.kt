@@ -100,7 +100,7 @@ fun AppRoot(viewModel: MainViewModel) {
                         BrandMark(size = 64.dp)
                     }
                 auth == AuthState.SignedOut -> SignInRoute()
-                else -> UpdateGate { SignedInApp(viewModel) }
+                else -> AppLockGate(viewModel) { UpdateGate { SignedInApp(viewModel) } }
             }
             // App-wide messages: above the bottom bar when signed in, above the keyboard when typing.
             BcMessageHost(
