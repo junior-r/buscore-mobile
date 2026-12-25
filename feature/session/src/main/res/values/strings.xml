@@ -134,7 +134,9 @@
     <string name="circuit_xray">Rayos X</string>
     <string name="circuit_inside">interna</string>
     <string name="circuit_pick_hint">Toca una parte para ver qué es y para qué sirve.</string>
-    <string name="circuit_board_hint">Los componentes pequeños se muestran agrandados; las pistas de cobre siguen las conexiones del esquema.</string>
+    <string name="circuit_board_hint">Los componentes pequeños se muestran agrandados; las pistas de cobre siguen las conexiones del esquema. Arrastra una pieza (o su etiqueta) para moverla; tócala y usa «Girar 90°».</string>
+    <string name="circuit_rotate">Girar 90°</string>
+    <string name="circuit_reset_pieces">Volver al orden del esquema</string>
     <string name="circuit_no_webgl">Este dispositivo no puede mostrar 3D.</string>
     <string name="circuit_hint">Toca una pieza · arrastra para girar · pellizca para acercar</string>
     <string name="circuit_open">Ver circuito</string>
